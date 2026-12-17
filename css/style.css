@@ -1,0 +1,2837 @@
+@charset "utf-8";
+/* ===========================================================
+   style.css — ZONAVI プロモーションサイト
+   -----------------------------------------------------------
+   目次
+     01. デザイントークン
+     02. ベース
+     03. 共通パーツ（コンテナ / 見出し / ボタン / 出現アニメ）
+     04. ヘッダー
+     05. ヒーロー
+     06. スマホモックアップ（共通）
+     07. アプリ UI パーツ
+     08. ZONAVIとは
+     09. もっと身近に、新しい体験を。（比較表 + 機能カード）
+     10. ダウンロード CTA
+     11. フッター
+     12. レスポンシブ
+   =========================================================== */
+
+/* ===========================================================
+   01. デザイントークン
+   制作物/web/DESIGN_RULES.md のトークンを踏襲
+   =========================================================== */
+:root {
+  /* ベースカラー */
+  /* ロゴタイプ画像（zonavi-wordmark.webp）と同じ色に合わせてある */
+  --c-accent: #0F3541;
+  --c-accent-deep: #1E3A60;
+  --c-text: #0F3541;
+  --c-muted: #6B6B6B;
+  --c-light: #9CA3AF;
+  --c-border: #E0E0E0;
+  --c-bg: #FCFAFA;
+  --c-bg-s: #F5F5F5;
+  --c-white: #FFFFFF;
+
+  /* タブカラー（アプリの 4 タブに対応） */
+  --c-plan: #75C2A8;
+  --c-plan-light: rgba(117, 194, 168, 0.10);
+  /* PV（ZONAVI_PV_v6）・アプリの DS.Color と同じ値に揃えた */
+  --c-bus: #4786E8;
+  --c-bus-light: rgba(71, 134, 232, 0.10);
+  --c-food: #F8933B;
+  --c-food-light: rgba(248, 147, 59, 0.10);
+  --c-set: #9B72CF;
+  --c-set-light: rgba(155, 114, 207, 0.10);
+
+  /* ヒーロー背景のブロブ（web背景.png から採色） */
+  --c-blob-blue: #437DD3;
+  --c-blob-teal: #70BAA2;
+  --c-blob-orange: #CB7E33;
+
+  /* タイポグラフィ */
+  /* 英数字は Futura。Futura を持たない環境（Windows / Android）では
+     もっとも形の近い Jost（Google Fonts）へ落とす */
+  --font-en: 'Futura', 'Jost', 'Century Gothic', 'Trebuchet MS', sans-serif;
+  --font-jp: 'Noto Sans JP', sans-serif;
+  /* 本文用。英数字を先に並べることで、英数字は Futura、日本語は
+     グリフが無いぶん自動的に Noto Sans JP が使われる */
+  --font-mix: 'Futura', 'Jost', 'Century Gothic', 'Trebuchet MS', 'Noto Sans JP', sans-serif;
+
+  /* 画面高さの単位。svh はアドレスバーを含まない実高さ */
+  --vh: 1vh;
+  --screen-h: calc(100 * var(--vh));
+
+  /* レイアウト */
+  --max-width: 1200px;
+  --gutter: 24px;
+  --header-h: 60px;
+  --footer-h: 104px;
+
+  /* 1 画面に収めるため、画面が低いほどアプリ UI の作図を縮める */
+  --ui-scale: 1;
+
+  /* 角丸 */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-full: 999px;
+
+  /* 白い角丸パネル（カード / 比較表）の塗りと枠線。
+     枠線は左上→右下が不透明、右上と左下が透明になる斜めグラデーション。
+     135deg は「左上から右下へ向かう」向きなので、
+     0%（左上）と 100%（右下）を不透明、中間 50%（＝右上と左下）を透明にする。 */
+  --panel-border-w: 2px;
+  /* 塗りは薄く、ぼかしも弱く。
+     コンクリートの目地やボルト跡が「ぼけた状態で見えている」ところを狙う。
+     ぼかしを強くすると質感が完全に消えてベタ塗りに見えてしまう。 */
+  --panel-fill: rgba(255, 255, 255, 0.3);
+  --panel-blur: blur(3px);
+
+  /* Illustrator のドロップシャドウ相当
+     （乗算 / X 7px / Y 7px / ぼかし 15px）。不透明度は指定の 20% より
+     少し弱めた 14%。乗算は box-shadow で直接表現できないが、
+     明るい背景では黒の通常合成がほぼ同じ見えになる。 */
+  --media-shadow: 7px 7px 15px rgba(0, 0, 0, 0.14);
+  --panel-stroke: linear-gradient(135deg,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 255, 255, 1) 100%);
+
+  /* 影（カードはフラット、hover 時のみ） */
+  --shadow-card: 0 2px 8px rgba(41, 64, 86, 0.10);
+  --shadow-phone: 0 24px 60px rgba(31, 42, 55, 0.28);
+
+  /* イージング */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 0.16s var(--ease);
+  --t-base: 0.24s var(--ease);
+  --t-reveal: 0.7s var(--ease-out);
+}
+
+@supports (height: 1svh) {
+  :root {
+    --vh: 1svh;
+  }
+}
+
+/* 画面の高さ別の縮小率。zoom はレイアウト上の寸法ごと縮むので、
+   px で組んだアプリ UI をまとめて小さくするのに都合がよい */
+@media (max-height: 1000px) { :root { --ui-scale: 0.94; } }
+@media (max-height: 920px)  { :root { --ui-scale: 0.86; } }
+@media (max-height: 840px)  { :root { --ui-scale: 0.78; } }
+@media (max-height: 800px)  { :root { --ui-scale: 0.73; } }
+@media (max-height: 760px)  { :root { --ui-scale: 0.70; } }
+@media (max-height: 680px)  { :root { --ui-scale: 0.62; } }
+
+/* ===========================================================
+   02. ベース
+   =========================================================== */
+html {
+  scroll-behavior: smooth;
+  /* 1 画面 = 1 セクション。セクションの先頭に吸着させる */
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 0;
+}
+
+/* 画面が低すぎて 1 セクションが収まらない場合は吸着を解除し、
+   読めない部分が出ないようにする */
+@media (max-height: 520px) {
+  html {
+    scroll-snap-type: none;
+  }
+}
+
+/* 2 画面目以降の背景（コンクリート壁）を 1 枚だけ背面に置く。
+   既定は固定で、要素だけがスクロールする。
+   background-attachment: fixed は iOS でカクつくため position: fixed を使う。
+   JS が無効でもこの状態なので、背景が欠けることはない。 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--c-bg);
+  background-image: image-set(url('../img/section-bg.webp') 1x,
+      url('../img/section-bg-2560.webp') 2x);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* ヒーローを見ている間だけは、2 画面目の位置に置いて一緒にスクロールさせる。
+   （js/main.js が .is-bg-scroll を付け外しする）
+   ヒーローを抜けきった時点で上の固定版と寸分たがわず重なるため、
+   切り替わりは見えない。 */
+.is-bg-scroll body::before {
+  position: absolute;
+  inset: var(--screen-h) 0 auto 0;
+  height: var(--screen-h);
+}
+
+body {
+  font-family: var(--font-mix);
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--c-text);
+  background: var(--c-bg);
+  overflow-x: hidden;
+}
+
+/* 英字・数字は Jost を優先 */
+.en {
+  font-family: var(--font-en);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+::selection {
+  background: var(--c-bus-light);
+  color: var(--c-accent);
+}
+
+/* 本文中に出てくる「ZONAVI」。ヒーローやヘッダーと同じロゴタイプ画像をそのまま使う。
+   中のテキストは DOM に残したまま画面外へ送っているので、
+   文字の選択・コピー・読み上げ・ページ内検索はそのまま効く。 */
+.logotype {
+  display: inline-block;
+  height: 0.792em;
+  aspect-ratio: 5000 / 1024;
+  vertical-align: baseline;
+  overflow: hidden;
+  text-indent: 110%;
+  white-space: nowrap;
+  background: url('../img/zonavi-wordmark.webp') no-repeat center / contain;
+}
+
+/* スクリーンリーダー専用 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* キーボード操作時だけ現れる本文スキップリンク */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 18px;
+  background: var(--c-accent);
+  color: #fff;
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  font-size: 0.875rem;
+  transition: top var(--t-fast);
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Material Symbols */
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ===========================================================
+   03. 共通パーツ
+   =========================================================== */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  /* 1 セクション = きっかり 1 画面。min-height だと中身に押されて
+     伸び、ドキュメント全体が 5 画面ぶんに収まらなくなる */
+  height: var(--screen-h);
+  overflow: hidden;
+  /* ヒーロー以降はカンプ同様コンクリート壁のテクスチャを敷く。
+     カードが半透明なので、下地の壁が透けて見える */
+  /* 背景は body::before に固定で敷いてあるので、ここでは透過させる */
+  background: none;
+  /* ヘッダーを除いた領域の上下中央に中身を置く（上下対称） */
+  padding-top: calc(var(--header-h) + clamp(16px, 3vh, 44px));
+  padding-bottom: clamp(16px, 3vh, 44px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 中身は「見出しブロック」＋「その下の要素」の縦 2 段。
+   高さは js/main.js が全セクションで揃える（min-height）。
+   揃えた結果できた余りは、見出しより下の要素が上下中央に吸収する。 */
+/* CTA は 2 カラムのグリッドなので、この縦積み指定からは外す */
+.section > .container:not(.cta__inner) {
+  display: flex;
+  flex-direction: column;
+}
+
+.section > .container {
+  width: 100%;
+}
+
+.section-head {
+  flex-shrink: 0;
+}
+
+.section-head + * {
+  margin-block: auto;
+}
+
+/* 各セクションの先頭に吸着させる。
+   scroll-snap-stop により、勢いよくスクロールしても 1 画面ずつ送られる */
+.hero,
+.section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* セクション見出し（中央揃え） */
+.section-head {
+  text-align: center;
+  margin-bottom: clamp(18px, 3.4vh, 52px);
+}
+
+.section-title {
+  font-size: clamp(1.25rem, 0.88rem + 1.45vw, 1.8125rem);
+  font-weight: 700;
+  color: var(--c-accent);
+  letter-spacing: 0.01em;
+}
+
+.section-lead {
+  /* 見出しとの間隔。画面が低いときはさらに詰める */
+  margin-top: clamp(5px, 0.9vh, 11px);
+  font-size: clamp(0.9375rem, 0.85rem + 0.45vw, 1.1875rem);
+  font-weight: 700;
+  color: var(--c-accent);
+  line-height: 1.8;
+}
+
+/* ボタン */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: var(--r-full);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  transition: transform var(--t-base), box-shadow var(--t-base), background-color var(--t-base);
+}
+
+.btn--primary {
+  background: var(--c-accent);
+  color: #fff;
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(41, 64, 86, 0.28);
+}
+
+/* App Store バッジ（支給画像） */
+.badge-appstore {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  transition: transform var(--t-base), opacity var(--t-base);
+}
+
+.badge-appstore:hover {
+  transform: translateY(-2px);
+  opacity: 0.88;
+}
+
+.badge-appstore img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 「iOS / iPhone のみ対応してます」表記（支給画像）
+   ヒーローは白版、CTA は濃紺版を使い分ける */
+.ios-note {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+}
+
+/* <picture> の中の img は親（.ios-note）の幅に合わせる */
+picture.ios-note img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* img 自身が .ios-note の場合は上の width 指定をそのまま使う。
+   ここで width:100% を当てると親いっぱいに広がってしまう */
+img.ios-note {
+  height: auto;
+}
+
+/* スクロール出現アニメーション（js/main.js が .is-visible を付け外しする）
+   PV のカードの入り方と同じく、少し下・少し小さいところからバネで収まる。
+   バネ（--pv-sp-soft）は css/pv.css で定義 */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px) scale(0.965);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s var(--pv-sp-soft, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ===========================================================
+   04. ヘッダー
+   =========================================================== */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: var(--header-h);
+  /* 背景は 60%。下に敷いたコンクリートが透ける。枠線は引かない */
+  background: rgba(252, 250, 250, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 0;
+}
+
+.header-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* アプリアイコンは角丸タイルとして見せる（元画像は正方形） */
+.brand__mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 23%;
+  object-fit: contain;
+}
+
+/* ロゴタイプは画像を使う。高さだけ指定して幅は成り行き */
+.brand__word {
+  height: 18.7px;
+  width: auto;
+}
+
+.global-nav__list {
+  display: flex;
+  align-items: center;
+}
+
+.global-nav__item + .global-nav__item::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  margin-inline: 22px;
+  background: var(--c-light);
+  vertical-align: middle;
+}
+
+.global-nav__link {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--c-accent);
+  position: relative;
+  padding-block: 6px;
+  transition: opacity var(--t-fast);
+}
+
+.global-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--t-base);
+}
+
+.global-nav__link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* モバイル用メニューボタン（PC では隠す） */
+.nav-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-accent);
+  border-radius: var(--r-sm);
+}
+
+.nav-toggle .material-symbols-rounded {
+  font-size: 26px;
+}
+
+/* ===========================================================
+   05. ヒーロー
+   =========================================================== */
+/* 背景写真・端末・ダウンロード導線の位置関係は、すべて下の変数から導いている。
+   object-fit:cover で実際に描画される背景の高さ (--scene-h) を CSS 側で再現し、
+   それを基準に配置することで、どの画面比率でも端末の底が階段の線に乗る。
+
+     --bg-ar      背景画像の縦横比 (W / H)
+     --step-frac  背景画像の下端から階段の接地線までの割合（カンプ実測 8.93%）
+     --phone-frac 背景画像の高さに対する端末“本体”の高さの割合（同 57.07%）
+     --phone-foot 端末画像の下端から本体の底までの割合（接地影のぶん 2.15%）
+     --phone-body 端末画像の高さに対する本体の高さの割合（97.73%）
+     --hero-keep  端末より上に確保しておく高さ（ヘッダー + ロゴ + タグライン） */
+.hero {
+  --bg-ar: 1.7776;
+  --step-frac: 0.0893;
+  --phone-frac: 0.5707;
+  --phone-foot: 0.0215;
+  --phone-body: 0.9773;
+  --hero-keep: 270px;
+  --scene-h: max(var(--screen-h), calc(100vw / var(--bg-ar)));
+  --scene-w: calc(var(--scene-h) * var(--bg-ar));
+  --step-offset: calc(var(--step-frac) * var(--scene-h));
+
+  position: relative;
+  height: var(--screen-h);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+
+
+/* コンクリート壁 + カラーブロブの背景写真 */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+/* <picture> は inline のままだと子 img の height:100% が解決せず、
+   背景がヒーロー下端まで届かない。ブロック化して高さを渡す。 */
+.hero__bg picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 下端を基準に合わせる。これで階段の線の位置が --step-offset と一致する */
+.hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+/* 文字の可読性を上げるための薄いベール */
+.hero__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+      rgba(252, 250, 250, 0.46) 0%,
+      rgba(252, 250, 250, 0.10) 32%,
+      rgba(252, 250, 250, 0) 62%);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  /* ロゴとタグラインの位置。画面が低いときは詰まりすぎないよう vh 連動 */
+  padding-top: calc(var(--header-h) + clamp(20px, 5.5vh, 88px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.6vh, 26px);
+}
+
+/* デザインの比率：ワードマークの高さ = アイコンの約 0.67、間隔 = 約 0.26 */
+.hero__title {
+  --logo-h: clamp(42px, min(5.05vw, 7.55vh), 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--logo-h) * 0.26);
+  line-height: 1;
+  /* アイコンぶん右に重く見えるので、ロゴの大きさに比例して少し左へ寄せる */
+  transform: translateX(calc(var(--logo-h) * -0.13));
+}
+
+.hero__title-icon {
+  width: var(--logo-h);
+  height: var(--logo-h);
+  border-radius: 23%;
+  flex-shrink: 0;
+}
+
+/* カンプ比 0.67 の 1.1 倍 */
+.hero__title-word {
+  height: calc(var(--logo-h) * 0.737);
+  width: auto;
+}
+
+.hero__tagline {
+  font-size: clamp(1.25rem, 0.82rem + 1.85vw, 2.375rem);
+  font-weight: 700;
+  color: var(--c-accent);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+/* --- 端末：背景の階段に接地させる --- */
+.hero__phone {
+  /* 本体の高さ。設計比率を基本にしつつ、上のテキストと重なる場合は縮める */
+  --phone-body-h: min(
+      calc(var(--phone-frac) * var(--scene-h)),
+      calc(var(--screen-h) - var(--hero-keep) - var(--step-offset)));
+  /* 画像には接地影が含まれるので、本体の高さから画像全体の高さを逆算する */
+  --phone-img-h: calc(var(--phone-body-h) / var(--phone-body));
+
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  height: var(--phone-img-h);
+  aspect-ratio: 661 / 1400;
+  /* 画像の下端 = 接地線 - 影のぶん。これで“本体の底”が階段に乗る */
+  bottom: calc(var(--step-offset) - var(--phone-foot) * var(--phone-img-h));
+}
+
+.hero__phone img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* --- ダウンロード導線：背景の青いブロブの上に重ねる ---
+   cover で左右が切られても青の上に乗り続けるよう、背景の描画幅から逆算する。 */
+.hero__download {
+  position: absolute;
+  left: max(var(--gutter), calc(50vw - 0.3875 * var(--scene-w)));
+  bottom: calc(0.122 * var(--scene-h));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding-inline: var(--gutter);
+}
+
+/* 白版は明るい階段に重なることがあるので、影で視認性を担保する */
+.hero__download .ios-note {
+  filter: drop-shadow(0 1px 4px rgba(26, 42, 56, 0.45));
+}
+
+/* ===========================================================
+   06. スマホモックアップ（共通）
+   =========================================================== */
+.phone {
+  --phone-w: 300px;
+  width: var(--phone-w);
+  aspect-ratio: 300 / 614;
+  background: #1C1E22;
+  border-radius: 44px;
+  padding: 10px;
+  box-shadow: var(--shadow-phone);
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* 側面のボタン */
+.phone::before,
+.phone::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  width: 2px;
+  background: #34373D;
+  border-radius: 2px 0 0 2px;
+}
+
+.phone::before {
+  top: 112px;
+  height: 30px;
+}
+
+.phone::after {
+  top: 156px;
+  height: 52px;
+}
+
+.phone__screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 35px;
+  overflow: hidden;
+  background: #F2F5F9;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Dynamic Island */
+.phone__island {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 86px;
+  height: 25px;
+  background: #0B0C0E;
+  border-radius: var(--r-full);
+  z-index: 5;
+}
+
+/* ステータスバー */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 4px;
+  font-family: var(--font-en);
+  font-size: 11px;
+  font-weight: 600;
+  color: #14171C;
+  flex-shrink: 0;
+}
+
+.status-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-bar__right .material-symbols-rounded {
+  font-size: 13px;
+}
+
+/* 画面の中身（スクロール領域） */
+.phone__content {
+  flex: 1;
+  overflow: hidden;
+  padding: 6px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 下部タブバー */
+.tab-bar {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 4px 10px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08);
+}
+
+.tab-bar--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.tab-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 7px;
+  font-weight: 500;
+  color: #AEB4BD;
+}
+
+.tab-bar__item .material-symbols-rounded {
+  font-size: 17px;
+}
+
+.tab-bar__item.is-active {
+  color: var(--c-accent);
+}
+
+.tab-bar__item.is-active .material-symbols-rounded {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ===========================================================
+   07. アプリ UI パーツ
+   スクショではなく HTML/CSS で再現しているので、
+   どの画面サイズでも文字が滲まない。
+   =========================================================== */
+
+/* --- 天気バー --- */
+.app-weather {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 6px 4px;
+  flex-shrink: 0;
+}
+
+.app-weather__icon {
+  font-size: 20px;
+  color: #F5A623;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.app-weather__temp {
+  font-size: 10px;
+  font-weight: 700;
+  color: #1E2430;
+}
+
+.app-weather__place {
+  font-size: 7.5px;
+  color: #8D949F;
+}
+
+.app-weather__bell {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--c-bus);
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* --- カード共通 --- */
+.app-card {
+  background: #fff;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(21, 32, 45, 0.07);
+  flex-shrink: 0;
+}
+
+.app-card__label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 9px 4px;
+  font-size: 7.5px;
+  font-weight: 500;
+  color: #99A0AA;
+}
+
+.app-card__label .material-symbols-rounded {
+  font-size: 10px;
+}
+
+/* --- タブ切り替え --- */
+.app-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #EDF0F4;
+}
+
+.app-tabs__item {
+  text-align: center;
+  padding: 6px 0;
+  font-size: 9px;
+  font-weight: 500;
+  color: #9AA2AD;
+  border-bottom: 2px solid transparent;
+}
+
+.app-tabs__item.is-active {
+  color: var(--c-bus);
+  font-weight: 700;
+  border-bottom-color: var(--c-bus);
+}
+
+/* --- バスカウントダウン --- */
+.app-bus {
+  padding: 9px 11px 11px;
+  background: linear-gradient(180deg, #F7FAFF 0%, #FFFFFF 70%);
+  position: relative;
+}
+
+/* 背景にうっすらバスのシルエット */
+.app-bus::after {
+  content: 'directions_bus';
+  font-family: 'Material Symbols Rounded';
+  font-variation-settings: 'FILL' 1;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 78px;
+  color: rgba(97, 146, 223, 0.07);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.app-bus__caption {
+  text-align: center;
+  font-size: 7.5px;
+  color: #8D949F;
+}
+
+.app-bus__count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-en);
+  color: var(--c-bus);
+  position: relative;
+  z-index: 1;
+}
+
+.app-bus__num {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-bus__unit {
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 3px;
+}
+
+/* 時刻の行（11 : 12 22 [41]） */
+.app-bus__times {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  font-family: var(--font-en);
+  font-size: 9px;
+  font-weight: 600;
+  color: #1E2430;
+  position: relative;
+  z-index: 1;
+}
+
+.app-bus__hour {
+  letter-spacing: 0.04em;
+}
+
+.app-bus__min {
+  color: #A9B0BA;
+  font-weight: 500;
+}
+
+.app-bus__min.is-next {
+  color: var(--c-bus);
+  font-weight: 700;
+  border: 1px solid var(--c-bus);
+  border-radius: 5px;
+  padding: 1px 4px;
+}
+
+/* カード内のボタン */
+.app-btn {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 0;
+  text-align: center;
+  border-radius: 7px;
+  font-size: 8.5px;
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+
+.app-btn--bus {
+  background: var(--c-bus-light);
+  color: var(--c-bus);
+}
+
+.app-btn--food {
+  background: var(--c-food-light);
+  color: var(--c-food);
+}
+
+/* --- 学食メニュー --- */
+.app-menu {
+  padding: 2px 10px 10px;
+  position: relative;
+}
+
+.app-menu::after {
+  content: 'restaurant';
+  font-family: 'Material Symbols Rounded';
+  font-variation-settings: 'FILL' 1;
+  position: absolute;
+  right: 14px;
+  top: 46%;
+  transform: translateY(-50%);
+  font-size: 64px;
+  color: rgba(217, 142, 26, 0.07);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.app-menu__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3.5px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.app-menu__rank {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-en);
+  font-size: 7px;
+  font-weight: 600;
+  background: var(--c-food-light);
+  color: var(--c-food);
+  flex-shrink: 0;
+}
+
+.app-menu__rank--star {
+  background: var(--c-food);
+  color: #fff;
+}
+
+.app-menu__rank--star .material-symbols-rounded {
+  font-size: 7px;
+  font-variation-settings: 'FILL' 1;
+}
+
+.app-menu__name {
+  font-size: 7.5px;
+  color: #2A3139;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-menu__price {
+  margin-left: auto;
+  font-size: 8px;
+  font-weight: 700;
+  color: #1E2430;
+  flex-shrink: 0;
+}
+
+/* ===========================================================
+   08. ZONAVIとは
+   =========================================================== */
+.about__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  /* 上段（スクールバス・学食）と下段（各サイトリンク）を 6:4 に。
+     fr を効かせるため、グリッド自身に高さを持たせる（flex: 1）。
+     min-content を下限にして、中身が押し出されて切れるのを防ぐ。 */
+  grid-template-rows: minmax(min-content, 6fr) minmax(min-content, 4fr);
+  /* 縦横とも同じ間隔。従来の縦（約 9〜12px）と横（約 14〜20px）の中間に揃えた */
+  gap: clamp(8px, 1.7vh, 17px);
+  flex: 1;
+  min-height: 0;
+  margin-block: 0;
+}
+
+/* 3 枚目（時間割）は縦 2 段分、4 枚目（各サイトリンク）は横 2 カラム分。
+   自動配置のまま意図した市松レイアウトになる。 */
+.about__item--tall {
+  grid-row: span 2;
+}
+
+.about__item--wide {
+  grid-column: span 2;
+}
+
+.feature-card {
+  position: relative;
+  height: 100%;
+  border-radius: var(--r-xl);
+  background: var(--panel-fill);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  /* スクロール中にぼかしが外れないよう、合成レイヤーを維持させる */
+  will-change: backdrop-filter;
+  /* 各サイトリンクの端末はカンプ同様カードの縁で切る */
+  overflow: hidden;
+  padding: clamp(12px, 2vh, 28px) clamp(12px, 2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 18px);
+  transition: transform var(--t-base), box-shadow var(--t-base);
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.feature-card__visual {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+
+.feature-card__body {
+  text-align: center;
+}
+
+.feature-card__title {
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  font-weight: 700;
+  /* 本文との間を詰めたいので、行送りも標準より締める */
+  line-height: 1.3;
+  color: var(--c-accent);
+}
+
+.feature-card__desc {
+  margin-top: 2px;
+  font-size: clamp(0.8125rem, 0.76rem + 0.26vw, 0.9375rem);
+  /* 色は見出しと同じ。太さだけ一段軽くして上下関係を保つ */
+  font-weight: 500;
+  color: var(--c-accent);
+  line-height: 1.7;
+}
+
+/* 枠線はリング状の擬似要素で描く。
+   「塗りを padding-box、枠線を border-box」に敷く二重背景だと、
+   半透明の塗りの下から枠線のグラデーションが透けて
+   カードの内側まで明るくなってしまうため。 */
+.feature-card::before,
+.compare__table::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--panel-border-w);
+  background: var(--panel-stroke);
+  /* 外周だけを残して中身を抜く */
+  -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* マスク非対応の環境では均一の白枠にフォールバックする */
+@supports not ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  .feature-card::before,
+  .compare__table::before {
+    display: none;
+  }
+
+  .feature-card,
+  .compare__table {
+    border: var(--panel-border-w) solid rgba(255, 255, 255, 0.6);
+  }
+}
+
+/* カードに置く画面収録 / 切り抜き画像。
+   zoom は width:100% と相殺して効かないので、画面の高さ基準の
+   max-width で大きさを決める（低い画面ほど小さくなる）。 */
+.card-media {
+  display: block;
+  width: 100%;
+  max-width: min(295px, 33vh);
+  height: auto;
+  border-radius: 18px;
+  box-shadow: var(--media-shadow);
+}
+
+/* 各サイトリンクの画像。左は上のカードの中身と頭を揃え、
+   下と右はカードの枠にぴったり付ける（枠が伸び縮みしても追従する）。 */
+.card-media--peek {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  /* cover だと右側が切れるので contain。
+     左下を基準にして、画像全体を見せつつ枠に接地させる。 */
+  object-fit: contain;
+  object-position: left bottom;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 縦長カード（時間割）は列幅いっぱいに広げる */
+.about__item--tall .card-media {
+  max-width: 100%;
+}
+
+/* 絵と見出しの間（ZONAVIとは のカードのみ） */
+.about__grid .feature-card {
+  gap: clamp(5px, 1.2vh, 16px);
+}
+
+
+/* 横長カードは「画像 + テキスト」の 2 カラム。
+   画像をカードの縁まで出すため、カード側の余白は持たせずテキスト側に付ける。 */
+.about__item--wide .feature-card {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  text-align: left;
+}
+
+/* 画像の枠。左上だけ他のカードと同じ余白を取り、下と右は枠まで伸ばす。
+   これでスクールバスの動画と左端が揃い、かつ枠にぴったり付く。
+   幅は従来の 0.7 倍（40% → 28%）。 */
+.about__item--wide .feature-card__visual {
+  flex: 0 0 58%;
+  width: auto;
+  align-self: stretch;
+  min-height: 0;
+  padding: clamp(12px, 2vh, 28px) 0 0 clamp(12px, 2vw, 28px);
+}
+
+/* テキストは下揃え。下の余白を他のカードと同じにすることで、
+   枠の底辺からの高さがスクールバスなどと揃う。
+   背景は敷かず、カードの地をそのまま透かす。 */
+/* 見出しは画像の上に重ねて、もっと左から始める。
+   負のマージンで左へ出し、z-index で画像より前面に置く。 */
+.about__item--wide .feature-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: transparent;
+  padding: clamp(12px, 2vh, 28px) clamp(14px, 1.8vw, 26px);
+  position: relative;
+  z-index: 1;
+  margin-left: -13%;
+}
+
+.about__item--wide .feature-card__body {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+/* ===========================================================
+   09. もっと身近に、新しい体験を。
+   =========================================================== */
+/* --- 見出しの据え置き ---
+   このテーマは 2 画面続く。見出しとリード文は動かさず、
+   下の要素だけが入れ替わるようにしている。
+
+   実装は「各セクションの中の見出しはそのまま残して透明にし（場所取りと
+   読み上げ用）、見た目の 1 枚だけを sticky で浮かせる」方式。
+   高さを測って揃える既存の処理に手を入れずに済ませるため。
+
+   --duo-head-top   … セクションの上端から見出しまでの距離
+   --duo-head-scale … セクションに掛かっている縮小率
+   どちらも js/main.js の syncDuoHead() が実測して入れる。 */
+.duo {
+  /* マージンが .duo の外へ抜けないようにする */
+  display: flow-root;
+}
+
+.duo__head {
+  position: sticky;
+  top: var(--duo-head-top, 0px);
+  /* 高さは「見出しの位置から画面の下端まで」。
+     sticky は「自分の下端が入れ物（.duo）の下端を越える」と貼り付くのをやめるので、
+     こうしておくと 4 画面目が上へ抜け始めた瞬間に見出しも一緒に流れ出す。
+     高さ 0 だと .duo の下端が見出しの位置まで来るまで貼り付き続けてしまい、
+     5 画面目（ダウンロード）の上に見出しが残ってしまう。 */
+  height: calc(var(--screen-h) - var(--duo-head-top, 0px));
+  margin-top: var(--duo-head-top, 0px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* 浮かせた見出しが流れの中で占めるぶんを、次のセクション側で打ち消す。
+   （自分の margin-bottom で相殺すると、sticky の判定にもその負の値が効いて
+     いつまでも貼り付いたままになる） */
+.duo__head + .section {
+  margin-top: calc(-1 * var(--screen-h));
+}
+
+/* セクションの中身は transform: scale() が掛かることがあるので、
+   浮かせた見出しにも同じ倍率を掛けて見た目を合わせる */
+.duo__head .container {
+  transform: scale(var(--duo-head-scale, 1));
+  transform-origin: top center;
+}
+
+/* 場所取り用の見出し。読み上げには残すので visibility ではなく opacity */
+.section-head--ghost {
+  opacity: 0;
+}
+
+/* --- 比較ブロック：スマホ / 比較表 / スマホ ---
+   端末の画像は影のぶん枠がかなり大きく、端末本体（ベゼル）は画像幅の約 41%、
+   画像高さの約 60% しかない。影を切るとグラデーションの切れ目が出てしまうので
+   画像はトリミングせず原寸のまま使い、
+
+     ・レイアウトの基準は「ベゼル」だけで取る（.compare__phone の箱＝ベゼル）
+     ・画像は position:absolute で箱の外へ自由にはみ出させ、最背面に敷く
+     ・比較表はベゼルと同じ高さまで伸ばし、左右の余白もベゼル基準で等しくなる
+
+   という組み方にしている。画像はレイアウトから外れるので、影の大きさは
+   表との間隔にも、セクションの高さにも一切影響しない。 */
+.compare {
+  position: relative;
+  display: grid;
+  /* ベゼルの高さ。これが比較表の高さにもなる */
+  --bezel-h: min(clamp(220px, 62vh, 760px), 56vw);
+  /* 左右の列はベゼルの実寸ぶんだけ。gap がそのまま表との間隔になる */
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+}
+
+/* 箱そのものが「ベゼル」。画像ではなくここが配置の基準になる。
+   --bezel-ar  … ベゼルの 幅÷高さ
+   --img-scale … 画像幅 ÷ ベゼル幅
+   --img-x/y   … 画像左上の位置（ベゼルの幅・高さに対する比）
+   数値は書き出した webp の α>250 の外接矩形から実測したもの。 */
+.compare__phone {
+  justify-self: center;
+  position: relative;
+  /* 比較表より下。画像を最背面に敷くためのもの */
+  z-index: 0;
+  height: var(--bezel-h);
+  width: calc(var(--bezel-h) * var(--bezel-ar));
+}
+
+.compare__phone--before {
+  --bezel-ar: 0.4821;
+  --img-scale: 2.4320;
+  --img-x: -0.7196;
+  --img-y: -0.3290;
+}
+
+.compare__phone--after {
+  --bezel-ar: 0.4846;
+  --img-scale: 2.4638;
+  --img-x: -0.7319;
+  --img-y: -0.3525;
+}
+
+.compare__shot {
+  position: absolute;
+  /* left/top の % は箱（＝ベゼル）の幅・高さが基準。
+     画像の左上がベゼル左上からどれだけ外にあるかをそのまま指定している */
+  left: calc(var(--img-x) * 100%);
+  top: calc(var(--img-y) * 100%);
+  width: calc(var(--img-scale) * 100%);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+
+/* 画像は position 付きなので、何もしないと見出しの上に乗ってしまう。
+   見出しと表を必ず前面に置く */
+.experience .section-head {
+  position: relative;
+  z-index: 1;
+}
+
+/* セクションの高さを測るあいだだけ画像を外す（js/main.js の fitPass）。
+   影のぶんの透明な余白まで scrollHeight に入ると、中身が入りきらないと
+   誤判定して見出しごと縮んでしまう。 */
+.is-measuring .compare__shot {
+  display: none;
+}
+
+.compare__table {
+  position: relative;
+  /* 端末画像のはみ出したぶんの上に重ねる */
+  z-index: 1;
+  border-radius: var(--r-xl);
+  background: var(--panel-fill);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  /* スクロール中にぼかしが外れないよう、合成レイヤーを維持させる */
+  will-change: backdrop-filter;
+  /* カンプの内側余白は枠幅の約 8.8%。枠幅は画面サイズで変わるので % で取る */
+  padding: clamp(10px, 2vh, 28px) 8.8%;
+  /* 中の寸法はすべてカンプの「枠幅に対する比」で決める。
+     この枠は画面が狭いほど横に広がる（端末が小さくなるぶん）ので、
+     vw ではなくコンテナ幅（cqw）を基準にしないと比率が崩れる。
+     cqw は「内容ボックス幅」の 1% なので、左右 8.8% の余白を差し引いた
+     ぶん、カンプの比率は 1 / (1 - 0.176) = 1.214 倍して指定している。 */
+  container-type: inline-size;
+  /* デザイン案どおり、表の高さは左右の端末画像に合わせて伸ばす */
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  /* 3 列の比率。カンプ実測は 1 : 1.05 : 1 だが、枠がカンプより
+     細いぶん真ん中を少しだけ広げて項目名が折り返さないようにしている。
+     白い帯（.compare__list::before）の位置と幅もこの値から決まる */
+  --col-side: 32%;
+  --col-mid: 36%;
+  --compare-blue: #4786E8;
+  --compare-rule: rgba(15, 53, 65, 0.42);
+}
+
+/* 表の見出し（Before / After） */
+.compare__heads {
+  display: grid;
+  grid-template-columns: var(--col-side) var(--col-mid) var(--col-side);
+  align-items: start;
+  margin-bottom: clamp(10px, 2.2vh, 24px);
+}
+
+.compare__head {
+  text-align: center;
+  /* チップの行ボックスに余計な行間が付かないようにする。
+     真ん中の矢印とチップの上下中心を一致させるため */
+  line-height: 1.45;
+}
+
+.compare__chip {
+  display: inline-block;
+  padding: 0.28em 1.1em;
+  border-radius: var(--r-full);
+  font-family: var(--font-en);
+  font-size: clamp(11px, 3.64cqw, 19px);
+  font-weight: 600;
+  /* 真ん中の矢印と高さを揃えるため、行送りは固定値にしておく */
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+}
+
+/* Before → After の「進化した」感を出す矢印。
+   Before 側のグレーのダッシュから After 側の青いチェックへ、
+   色がそのまま変わっていくようにグレー→青のグラデーションで引く。
+   高さはチップと同じ（font-size・line-height・padding を合わせる）。 */
+.compare__head--arrow {
+  display: flex;
+  align-items: center;
+  /* チップの行ボックスと同じ高さ */
+  font-size: clamp(11px, 3.64cqw, 19px);
+  line-height: 1.45;
+  height: calc(1.45em + 0.56em);
+  padding-inline: 8%;
+}
+
+.compare__evolve {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* 軸：Before チップのグレーから After チップの青へそのまま変わる。
+   先端の三角へ向かってはっきり太くなる楔にして、進化の向きを出す。 */
+.compare__evolve::before {
+  content: '';
+  flex: 1;
+  height: max(7px, 2.2cqw);
+  background: linear-gradient(90deg, #D6D6D6 0%, #4786E8 100%);
+  /* 左端は高さの 10%、右端は 100%。前より強く絞っている */
+  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%);
+}
+
+/* 先端：青い三角 */
+.compare__evolve::after {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: max(9px, 2.6cqw) solid var(--compare-blue);
+  border-block: max(7px, 1.9cqw) solid transparent;
+}
+
+/* ===========================================================
+   比較ブロックの登場アニメーション
+   -----------------------------------------------------------
+   スクロールでこの画面に入ったら、
+
+     左のスマホ → Before の列 → 項目名 → After の列 → 右のスマホ → 矢印
+
+   の順に出す。くり返さず、他の画面へ行って戻ってきたときだけ引き直す。
+   （js/main.js の initCompareIntro() が .compare に
+     is-armed / is-playing を付け外しする）
+
+   引き始めの状態（is-armed）を付けるのは JS なので、
+   JS が無効な環境では最初から全部出たままになる。
+   =========================================================== */
+.compare.is-armed .compare__phone--before,
+.compare.is-armed .compare__head--before,
+.compare.is-armed .compare__no,
+.compare.is-armed .compare__list::before,
+.compare.is-armed .compare__feature,
+.compare.is-armed .compare__head--after,
+.compare.is-armed .compare__yes,
+.compare.is-armed .compare__phone--after {
+  opacity: 0;
+}
+
+.compare.is-armed .compare__evolve {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* 1. 左のスマホ */
+.compare.is-playing .compare__phone--before {
+  animation: compare-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
+}
+
+/* 2. Before の列（チップ・Web アプリ・ダッシュ） */
+.compare.is-playing .compare__head--before,
+.compare.is-playing .compare__no {
+  animation: compare-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+/* 3. 項目名（白い帯とアイコン・文字） */
+.compare.is-playing .compare__list::before,
+.compare.is-playing .compare__feature {
+  animation: compare-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
+/* 4. After の列（チップ・ネイティブアプリ・チェック）。チェックは上から順にバネで弾む */
+.compare.is-playing .compare__head--after {
+  animation: compare-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
+}
+
+.compare.is-playing .compare__yes {
+  animation: compare-pop 660ms var(--pv-sp-pop, cubic-bezier(0.3, 1.35, 0.5, 1)) both;
+  animation-delay: calc(400ms + var(--row, 0) * 70ms);
+}
+
+.compare__row:nth-child(2) .compare__yes { --row: 1; }
+.compare__row:nth-child(3) .compare__yes { --row: 2; }
+.compare__row:nth-child(4) .compare__yes { --row: 3; }
+.compare__row:nth-child(5) .compare__yes { --row: 4; }
+.compare__row:nth-child(6) .compare__yes { --row: 5; }
+
+/* 5. 右のスマホ */
+.compare.is-playing .compare__phone--after {
+  animation: compare-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 480ms both;
+}
+
+/* 6. 矢印（画面に入ってから 0.62 秒待ってから引き始める） */
+.compare.is-playing .compare__evolve {
+  animation: evolve-draw 720ms cubic-bezier(0.6, 0, 0.12, 1) 620ms both;
+}
+
+/* PV の文字と同じく、ぼけが晴れながら入る */
+@keyframes compare-in {
+  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes compare-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes evolve-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare.is-armed [class*="compare__"],
+  .compare.is-playing [class*="compare__"] {
+    opacity: 1;
+    clip-path: none;
+    animation: none;
+  }
+}
+
+.compare__chip--before {
+  background: #D6D6D6;
+  color: var(--c-accent);
+}
+
+.compare__chip--after {
+  background: #D1DDF1;
+  color: var(--compare-blue);
+}
+
+.compare__head-sub {
+  display: block;
+  margin-top: 0.5em;
+  font-size: clamp(10px, 3.27cqw, 16px);
+  font-weight: 700;
+}
+
+.compare__head--before .compare__head-sub {
+  color: var(--c-accent);
+}
+
+.compare__head--after .compare__head-sub {
+  color: var(--compare-blue);
+}
+
+/* 比較表本体。6 行を等分して、余った高さは行の高さに回す */
+.compare__list {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  /* 真ん中の白い帯を敷くための基準。z-index を持たせて重ね順を閉じる */
+  position: relative;
+  z-index: 0;
+}
+
+/* カンプでは項目名の列が 1 本の白い帯になっていて、
+   6 行を貫いている。行ごとのカードではない。 */
+.compare__list::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: var(--col-side);
+  width: var(--col-mid);
+  background: #fff;
+  border-radius: clamp(10px, 5.34cqw, 28px);
+  /* 区切り線は帯の上を通る（カンプ実測）ので、帯は行より後ろへ */
+  z-index: -1;
+}
+
+.compare__row {
+  display: grid;
+  grid-template-columns: var(--col-side) var(--col-mid) var(--col-side);
+  align-items: center;
+}
+
+/* 区切り線は枠の内側いっぱいに引き、白い帯の上も通す */
+.compare__row + .compare__row {
+  border-top: 1px solid var(--compare-rule);
+}
+
+/* 項目名：丸いアイコンを左端に固定し、文字は残りの幅の中央に置く */
+.compare__feature {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  /* アイコンの左余白は帯の幅の約 9.6%（カンプ実測） */
+  padding-left: 9.6%;
+}
+
+.compare__icon {
+  width: clamp(18px, 6.54cqw, 38px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #E1E5E7;
+  display: grid;
+  place-items: center;
+}
+
+.compare__icon .material-symbols-rounded {
+  /* カンプのアイコンは塗りつぶし */
+  font-variation-settings: 'FILL' 1, 'wght' 450, 'GRAD' 0, 'opsz' 24;
+  font-size: clamp(11px, 3.88cqw, 22px);
+  color: var(--c-accent);
+}
+
+.compare__label {
+  text-align: center;
+  font-size: clamp(10px, 3.4cqw, 19px);
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+/* Before 側：非対応を示すダッシュ */
+.compare__no {
+  justify-self: center;
+  width: clamp(14px, 5.85cqw, 31px);
+  height: max(2px, 0.61cqw);
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+
+/* After 側：対応を示すチェック */
+.compare__yes {
+  justify-self: center;
+  width: clamp(18px, 7.33cqw, 39px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--compare-blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.compare__yes .material-symbols-rounded {
+  font-size: clamp(11px, 4.61cqw, 25px);
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+}
+
+/* --- ネイティブ機能カード 6 枚 --- */
+.natives {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 1.7vh, 17px);
+}
+
+/* 各カードの絵の枠。中身は PV の場面を組み直した小さなアニメーション
+   （css/pv.css の .pv-stage / js/pv-features.js）。
+   高さは以前の「190px を zoom で ui-scale × 1.12 倍」と同じ寸法。
+   中身は枠の大きさから単位を決めるので、zoom は使わない。
+   枠では切らない（はみ出した影や入ってくる部品はカードの角丸で切れる） */
+.native-visual {
+  width: 100%;
+  height: calc(190px * var(--ui-scale) * 1.12);
+  position: relative;
+}
+
+
+/* ===========================================================
+   10. ダウンロード CTA
+   =========================================================== */
+/* 最後の画面は「CTA + フッター」で 1 画面ぶん。
+   フッターの高さを固定し、その分だけ CTA を縮めて合計を 1 画面に揃える */
+.cta {
+  height: calc(var(--screen-h) - var(--footer-h));
+}
+
+.cta__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 4vw, 72px);
+}
+
+.cta__title {
+  font-size: clamp(1.125rem, 0.84rem + 1.2vw, 1.625rem);
+  font-weight: 700;
+  color: var(--c-accent);
+  line-height: 1.6;
+}
+
+.cta__actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  margin-top: clamp(14px, 2.6vh, 40px);
+  flex-wrap: wrap;
+}
+
+.cta__qr {
+  zoom: var(--ui-scale);
+  width: 168px;
+  height: 168px;
+  padding: 14px;
+  background: #fff;
+  border-radius: var(--r-md);
+  box-shadow: 0 2px 10px rgba(41, 64, 86, 0.08);
+  flex-shrink: 0;
+}
+
+.cta__qr img {
+  width: 100%;
+  height: 100%;
+}
+
+.cta__dl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cta__free {
+  margin-top: clamp(12px, 2.4vh, 36px);
+  font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.125rem);
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+/* 非公式アプリであることの注記 */
+.cta__disclaimer {
+  margin-top: 8px;
+  font-size: clamp(0.6875rem, 0.64rem + 0.22vw, 0.8125rem);
+  line-height: 1.8;
+  color: var(--c-muted);
+}
+
+.cta__phone {
+  justify-self: center;
+}
+
+/* PV の端末と同じく、ゆっくり漂う（place() の sin の揺れを keyframes にしたもの） */
+@media (prefers-reduced-motion: no-preference) {
+  .cta__phone img {
+    animation: pv-float 18s ease-in-out infinite;
+  }
+}
+
+@keyframes pv-float {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(3px, -5px) rotate(-0.6deg); }
+  50%  { transform: translate(-2px, -2px) rotate(0.4deg); }
+  75%  { transform: translate(-3px, -6px) rotate(-0.3deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* 書き出し画像には影のぶんの余白が含まれる（本体は画像幅の 0.664・画像高さの 0.791）。
+   基準は端末“本体”の幅なので、そこから画像全体の幅を逆算する。
+   モック時代と同じ本体サイズにすると画像全体がひと回り高くなり、
+   js の収まり縮小（.container の scale）が効いて CTA 全体が小さくなるため、
+   本体の基準を 1 割弱だけ控えめにして等倍のまま収まるようにしている */
+.cta__phone img {
+  --phone-w: clamp(165px, 27.5vh, 275px);
+  display: block;
+  width: calc(var(--phone-w) / 0.664);
+  height: auto;
+}
+
+/* ===========================================================
+   11. フッター
+   =========================================================== */
+.site-footer {
+  /* 1 行目を「フッターの上辺」と「その下の線」の上下中央に置くための余白。
+     同じ値を .site-footer__inner の padding-top と
+     .site-footer__copy の margin-top に使う */
+  --footer-pad: 15px;
+  /* 実際の高さは js/main.js が測って --footer-h に書き戻す */
+  min-height: var(--footer-h);
+  display: flex;
+  /* 中身は上から積んで、余りはコピーライトの下へ逃がす。
+     align-items: center にすると余りが上下に分かれてしまい、
+     1 行目と線の間だけが広くなる */
+  align-items: stretch;
+  /* 背景はヘッダーとそろえる（60% + ぼかし・枠線なし）。
+     下に敷いたコンクリートが透ける */
+  background: rgba(252, 250, 250, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 0;
+}
+
+.site-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 縦の間隔は gap ではなく padding-top と copy の margin-top で作る
+     （上下で同じ値にそろえたいため）。gap は横だけ */
+  gap: 0 20px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  padding-top: var(--footer-pad);
+}
+
+.site-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.site-footer__tagline {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--c-accent);
+  padding-left: 14px;
+  border-left: 1px solid var(--c-border);
+}
+
+.site-footer__nav {
+  display: flex;
+  align-items: center;
+}
+
+.site-footer__item + .site-footer__item::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin-inline: 18px;
+  background: var(--c-border);
+  vertical-align: middle;
+}
+
+.site-footer__link {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--c-accent);
+  transition: opacity var(--t-fast);
+}
+
+.site-footer__link:hover {
+  opacity: 0.6;
+}
+
+.site-footer__copy {
+  width: 100%;
+  font-family: var(--font-en);
+  font-size: 0.6875rem;
+  color: var(--c-light);
+  text-align: center;
+  padding-top: 18px;
+  margin-top: var(--footer-pad);
+  border-top: 1px solid var(--c-border);
+}
+
+/* ===========================================================
+   11-b. 下層ページ（利用規約 / プライバシー / お問い合わせ / 404）
+   =========================================================== */
+.subpage {
+  padding-top: calc(var(--header-h) + clamp(48px, 7vw, 96px));
+  padding-bottom: clamp(64px, 9vw, 120px);
+  min-height: 68vh;
+}
+
+.subpage__inner {
+  max-width: 760px;
+}
+
+.subpage__title {
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.25rem);
+  color: var(--c-accent);
+}
+
+.subpage__body {
+  margin-top: 28px;
+  font-size: 0.9375rem;
+  line-height: 2;
+  color: var(--c-text);
+}
+
+.subpage__body p + p {
+  margin-top: 1em;
+}
+
+.subpage__body a {
+  color: var(--c-bus);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.subpage__lead {
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  line-height: 2;
+  color: var(--c-text);
+}
+
+.subpage__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 36px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+.subpage__back .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.subpage__back:hover {
+  opacity: 0.7;
+}
+
+/* ===========================================================
+   11-c. 利用規約 / プライバシーポリシー
+   本文はアプリの Resources/LegalTexts.swift から一字一句そのまま転記している。
+   アプリの法的表記の画面（LegalDetailView）と同じく、白い面に枠線と角丸を付けた
+   1 枚の紙として組む。「・」は点、「→」は補足の行、【】は小見出しに置き換えただけ
+   =========================================================== */
+.legal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+
+.legal__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legal__meta .material-symbols-rounded {
+  font-size: 16px;
+  color: var(--c-light);
+}
+
+/* 重要なお知らせ（アプリの同意画面の「本アプリは非公式です」に当たる） */
+.legal__notice {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 16px 18px;
+  background: #FEF4EB;
+  border: 1px solid rgba(248, 147, 59, 0.38);
+  border-radius: var(--r-md);
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--c-text);
+}
+
+.legal__notice > .material-symbols-rounded {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 22px;
+  color: var(--c-food);
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.legal__notice-title {
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+/* 目次 */
+.legal__toc {
+  margin-top: 28px;
+}
+
+.legal__toc-title {
+  font-family: var(--font-en);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--c-muted);
+}
+
+.legal__toc ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-border);
+}
+
+.legal__toc li {
+  border-bottom: 1px solid var(--c-border);
+}
+
+.legal__toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  padding: 9px 2px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--c-accent);
+  transition: color 0.2s ease;
+}
+
+.legal__toc a:hover {
+  color: var(--c-bus);
+}
+
+.legal__toc-num {
+  flex-shrink: 0;
+  min-width: 3.3em;
+  font-weight: 700;
+  color: var(--c-bus);
+}
+
+/* 本文の紙 */
+.legal__doc {
+  margin-top: 24px;
+  padding: clamp(22px, 4.2vw, 48px);
+  background: var(--c-white);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  font-size: 0.9375rem;
+  line-height: 2;
+  color: var(--c-text);
+}
+
+.legal__doc a {
+  color: var(--c-bus);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.legal__intro + .legal__article,
+.legal__article + .legal__article {
+  margin-top: 30px;
+  padding-top: 30px;
+  border-top: 1px solid var(--c-border);
+}
+
+.legal__article {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+.legal__article h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--c-accent);
+}
+
+.legal__article h2 .legal__num {
+  margin-right: 0.2em;
+  color: var(--c-bus);
+}
+
+.legal__article h2 + * {
+  margin-top: 10px;
+}
+
+.legal__article > * + p,
+.legal__article > * + ul,
+.legal__article > * + dl {
+  margin-top: 0.7em;
+}
+
+/* 「・」の箇条書き */
+.legal__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal__list > li {
+  position: relative;
+  padding-left: 1.15em;
+}
+
+.legal__list > li + li {
+  margin-top: 0.15em;
+}
+
+.legal__list > li::before {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  top: calc(1em - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-bus);
+}
+
+/* 【アカウント情報】などの小見出し */
+.legal__article h3 {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 1px 12px;
+  border-radius: var(--r-full);
+  background: var(--c-bus-light);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.9;
+  color: var(--c-accent);
+}
+
+.legal__article h3 + .legal__list {
+  margin-top: 8px;
+}
+
+/* 「→」で始まる補足の行 */
+.legal__sub {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.85;
+  color: var(--c-muted);
+}
+
+.legal__sub li {
+  position: relative;
+  padding-left: 1.4em;
+}
+
+.legal__sub li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--c-light);
+}
+
+/* 第4条の外部サービス */
+.legal__services {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal__article > p + .legal__services {
+  margin-top: 14px;
+}
+
+.legal__services li {
+  padding: 12px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+  line-height: 1.8;
+}
+
+.legal__services b {
+  display: block;
+  color: var(--c-accent);
+}
+
+.legal__services a {
+  font-size: 0.8125rem;
+}
+
+/* 開発者・連絡先 */
+.legal__contact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 18px;
+  margin: 0;
+}
+
+.legal__contact dt {
+  color: var(--c-muted);
+}
+
+.legal__contact dd {
+  margin: 0;
+}
+
+/* 本文の出どころ */
+.legal__source {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--c-muted);
+}
+
+.legal__source .material-symbols-rounded {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 18px;
+  color: var(--c-light);
+}
+
+.legal__source a {
+  color: var(--c-bus);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ===========================================================
+   11-d. お問い合わせ
+   連絡先とアプリ内の場所は、アプリ（LegalTexts.swift の第8条、
+   リンク／設定のタブの項目名）から引いている
+   =========================================================== */
+.contact__ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.contact-way,
+.contact-topic {
+  --c: var(--c-bus);
+  --c-l: var(--c-bus-light);
+  padding: clamp(20px, 2.6vw, 28px);
+  background: var(--c-white);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--c-text);
+}
+
+.contact-way {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-way--app {
+  --c: #4A9B82;
+  --c-l: var(--c-plan-light);
+}
+
+.contact-way__head,
+.contact-topic h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--c-accent);
+}
+
+.contact-way__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--c-l);
+  color: var(--c);
+}
+
+.contact-way__icon .material-symbols-rounded {
+  font-size: 20px;
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.contact-way__head + p,
+.contact-topic h3 + p {
+  margin-top: 12px;
+}
+
+.contact-way p + p,
+.contact-topic p + p {
+  margin-top: 0.6em;
+}
+
+/* 連絡先（アドレスは選択してコピーできるよう、ボタンとは別に文字で置く） */
+.contact-way__addr {
+  margin: auto 0 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.contact-way__addr dt {
+  font-size: 0.75rem;
+  color: var(--c-muted);
+}
+
+.contact-way__addr dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+.contact-way__addr dd + dt {
+  margin-top: 6px;
+}
+
+/* アドレスは 1 行に収め、クリック 1 回で全体を選択できるようにする。
+   収まらない幅では @ の前（HTML の <wbr>）で折る */
+.contact-way__addr dt:first-child + dd {
+  font-family: var(--font-en);
+  font-size: 0.875rem;
+  font-weight: 600;
+  user-select: all;
+}
+
+/* メールを送るボタン */
+.contact-way__mail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--c-accent);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--c-white);
+  transition: background-color 0.2s ease;
+}
+
+.contact-way__mail:hover {
+  background: var(--c-accent-deep);
+}
+
+.contact-way__mail .material-symbols-rounded {
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.contact-way__body {
+  margin-bottom: 18px;
+}
+
+/* アプリ内の場所（タブ → 項目 → 画面） */
+.app-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 2px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-path li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.app-path li + li::before {
+  content: "chevron_right";
+  font-family: 'Material Symbols Rounded';
+  font-size: 16px;
+  line-height: 1;
+  color: var(--c-light);
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+}
+
+.app-path span {
+  padding: 3px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  background: var(--c-bg);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--c-accent);
+}
+
+.app-path li:last-child span {
+  border-color: transparent;
+  background: var(--c-l, var(--c-bus-light));
+  color: var(--c, var(--c-bus));
+}
+
+.contact-way__note {
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+
+/* ご用件別 */
+.contact__topics {
+  margin-top: clamp(40px, 6vw, 64px);
+}
+
+.contact__heading {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+.contact__topic-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.contact-topic--account {
+  --c: var(--c-set);
+  --c-l: var(--c-set-light);
+}
+
+.contact-topic--usage {
+  --c: #4A9B82;
+  --c-l: var(--c-plan-light);
+}
+
+.contact-topic--campus {
+  --c: var(--c-food);
+  --c-l: var(--c-food-light);
+}
+
+/* アプリの確認ダイアログの文言をそのまま引用 */
+.contact-quote {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--c-bg);
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 6px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--c-accent);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.contact-links a:hover {
+  border-color: var(--c);
+  color: var(--c);
+}
+
+.contact-links .material-symbols-rounded {
+  font-size: 16px;
+}
+
+@media (max-width: 720px) {
+  .contact__ways {
+    grid-template-columns: 1fr;
+  }
+
+  .legal__toc ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-path span {
+    padding: 2px 8px;
+    font-size: 0.75rem;
+  }
+
+  .app-path li + li::before {
+    font-size: 14px;
+  }
+}
+
+/* ===========================================================
+   12. レスポンシブ
+   =========================================================== */
+
+/* --- ~900px : 3 カラムを 2 カラムへ / 比較と CTA を縦積みに ---
+   1024px 付近は横に余裕があるため、縦に伸びる組み替えはここまで我慢する */
+@media (max-width: 900px) {
+  .about__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* 2 カラムでは市松組みを解除して、素直な 2 行 2 列に戻す */
+  .about__item--tall {
+    grid-row: auto;
+  }
+
+  /* 6:4 の行比率は市松組み（3 カラム）のときだけの話なので外す。
+     グリッドも高さを持たせず、他のセクションと同じ中央寄せに戻す。 */
+  .about__grid {
+    grid-template-rows: auto;
+    flex: 0 1 auto;
+    margin-block: auto;
+  }
+
+  .about__item--wide {
+    grid-column: span 1;
+  }
+
+  /* 横長カードもこの幅から縦積みに */
+  .about__item--wide .feature-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  /* 縦積みでは「左端を揃える」ための余白は不要。
+     残したままだと高さの基準が狂ってカードが伸びる。 */
+  .about__item--wide .feature-card__visual {
+    padding: 0;
+  }
+
+  /* 画像に重ねるための左へのはみ出しも、縦積みでは解除する
+     （横並び前提の値なので、そのままだとカードの外へ出てしまう） */
+  .about__item--wide .feature-card__body {
+    margin-left: 0;
+  }
+
+  .about__item--wide .feature-card__body {
+    text-align: center;
+  }
+
+  /* 比較ブロックは「表」を主役にして、スマホはその下へ回り込ませる。
+     DOM は複製せず、グリッドの並び順だけで組み替える。 */
+  .compare {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px clamp(16px, 4vw, 40px);
+    --bezel-h: min(78vw, 477px);
+  }
+
+  .compare__table {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .compare__phone--before {
+    justify-self: end;
+  }
+
+  .compare__phone--after {
+    justify-self: start;
+  }
+
+  .cta__inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .cta__title,
+  .cta__free,
+  .cta__disclaimer {
+    text-align: center;
+  }
+
+  .cta__actions {
+    justify-content: center;
+  }
+
+  .cta__dl {
+    align-items: center;
+  }
+
+}
+
+/* --- ~700px : ヒーローの背景を縦長クロップに切り替える ---
+   縦長版は元画像を高さいっぱいで切っているため、階段の割合 (--step-frac) は同じ。
+   ダウンロード導線は端末の上に流し込み、その分だけ確保領域を増やす。 */
+@media (max-width: 700px) {
+  .hero {
+    --bg-ar: 0.75;
+    --hero-keep: 384px;
+  }
+
+  .hero__download {
+    position: static;
+    z-index: 2;
+    align-items: center;
+    margin-top: clamp(4px, 1.4vh, 16px);
+  }
+
+  /* この幅では濃紺版（HTML 側の <source> で差し替え）になるので影は外す */
+  .hero__download .ios-note {
+    filter: none;
+  }
+
+  /* 縦に積むぶん、バッジ類は少し小さくする */
+  .ios-note {
+    width: 140px;
+  }
+
+  .badge-appstore {
+    width: 140px;
+  }
+
+  /* 幅が足りず「う」だけが改行に落ちるので、
+     固定の改行をやめて文字サイズも一段下げる */
+  .cta__title br {
+    display: none;
+  }
+
+  .cta__title {
+    font-size: clamp(0.9375rem, 3.7vw, 1.1875rem);
+  }
+}
+
+/* --- ~768px : ナビをドロワーに --- */
+@media (max-width: 768px) {
+  :root {
+    --gutter: 20px;
+  }
+
+  .nav-toggle {
+    display: flex;
+  }
+
+  .global-nav {
+    position: fixed;
+    inset: var(--header-h) 0 auto 0;
+    background: rgba(252, 250, 250, 0.98);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--c-border);
+    padding: 8px 0 20px;
+    transform: translateY(-12px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--t-base), transform var(--t-base), visibility var(--t-base);
+  }
+
+  .global-nav.is-open {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ヘッダーのナビだけを縦積みにする（フッターの同クラスに波及させない） */
+  .global-nav .global-nav__list {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .global-nav__item + .global-nav__item::before {
+    display: none;
+  }
+
+  .global-nav__link {
+    display: block;
+    padding: 14px var(--gutter);
+    font-size: 0.9375rem;
+  }
+
+  .global-nav__link::after {
+    display: none;
+  }
+
+  /* 1 画面に収めるため、この幅でも 2 列を維持する */
+  .about__grid,
+  .natives {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .compare {
+    --bezel-h: min(70vw, 373px);
+  }
+
+  .about__item--wide {
+    grid-column: span 1;
+  }
+
+  /* カードの文字はこの幅から一段小さく */
+  .feature-card__title {
+    font-size: 0.875rem;
+  }
+
+  .feature-card__desc {
+    margin-top: 3px;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  /* CTA のスマホはヒーローと同じ画面なので、この幅では省いて縦を稼ぐ */
+  .cta__phone {
+    display: none;
+  }
+
+  /* この幅では表が画面いっぱいになるので、
+     ダッシュとチェックの列を細くして項目名に幅を回す。
+     列の比率を変えれば白い帯（.compare__list::before）も一緒に動く。 */
+  .compare__table {
+    padding-inline: 4%;
+    --col-side: 21%;
+    --col-mid: 58%;
+  }
+
+  .compare__feature {
+    padding-left: 5%;
+  }
+
+
+  /* フッターは中央寄せでコンパクトに。最後の画面の縦を節約する。
+     縦積みなので間隔は gap が持つ。上の余白もそれにそろえる */
+  .site-footer {
+    --footer-pad: 10px;
+  }
+
+  .site-footer__inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .site-footer__copy {
+    padding-top: 10px;
+    margin-top: 0;
+  }
+}
+
+/* --- ~560px : 細部を詰める --- */
+@media (max-width: 560px) {
+  .cta__qr {
+    width: 148px;
+    height: 148px;
+  }
+
+  .compare__chip {
+    padding: 0.25em 0.9em;
+    font-size: 0.75rem;
+  }
+
+  .native-visual {
+    height: calc(168px * var(--ui-scale) * 1.12);
+  }
+
+  .site-footer__brand {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .site-footer__tagline {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .site-footer__item + .site-footer__item::before {
+    margin-inline: 12px;
+  }
+}
+
+/* --- 印刷 --- */
+@media print {
+  .site-header,
+  .nav-toggle,
+  .hero__bg {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

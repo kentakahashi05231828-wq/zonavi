@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お問い合わせ — ZONAVI</title>
+  <meta name="description" content="ZONAVI へのお問い合わせ先です。メールとアプリ内のフィードバックのほか、アカウントの削除方法などをご案内しています。">
+  <meta name="theme-color" content="#0F3541">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">本文へスキップ</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand__word" src="img/zonavi-wordmark.webp" width="1400" height="287" alt="ZONAVI">
+      </a>
+
+      <nav class="global-nav" id="globalNav" aria-label="メインメニュー">
+        <ul class="global-nav__list">
+          <li class="global-nav__item"><a class="global-nav__link" href="index.html#about">サービス概要</a></li>
+          <li class="global-nav__item"><a class="global-nav__link" href="index.html#experience">新しい体験</a></li>
+          <li class="global-nav__item"><a class="global-nav__link" href="index.html#download">ダウンロード</a></li>
+        </ul>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-controls="globalNav" aria-expanded="false">
+        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        <span class="visually-hidden">メニューを開く</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 連絡先は LegalTexts.swift の第8条、アプリ内の場所と文言は
+         リンク／設定タブの項目名・アンケート画面・アカウント削除の確認ダイアログから引いている -->
+    <article class="subpage contact">
+      <div class="container subpage__inner">
+        <h1 class="subpage__title">お問い合わせ</h1>
+        <p class="subpage__lead">お問い合わせは、アプリ内のフィードバック機能またはメールにてご連絡ください。</p>
+
+        <div class="contact__ways">
+          <section class="contact-way" aria-labelledby="wayMail">
+            <h2 class="contact-way__head" id="wayMail">
+              <span class="contact-way__icon"><span class="material-symbols-rounded" aria-hidden="true">mail</span></span>メール
+            </h2>
+            <div class="contact-way__body">
+              <p>利用規約に関するお問い合わせ、個人情報の取り扱いに関するご質問・削除のご依頼は、こちらのアドレスで受け付けています。</p>
+            </div>
+            <dl class="contact-way__addr">
+              <dt>連絡先</dt>
+              <dd>takahashi.design.2027<wbr>@gmail.com</dd>
+              <dt>開発者</dt>
+              <dd>髙橋健</dd>
+            </dl>
+            <a class="contact-way__mail" href="mailto:takahashi.design.2027@gmail.com?subject=ZONAVI%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">
+              <span class="material-symbols-rounded" aria-hidden="true">send</span>メールを送る
+            </a>
+          </section>
+
+          <section class="contact-way contact-way--app" id="feedback" aria-labelledby="wayApp">
+            <h2 class="contact-way__head" id="wayApp">
+              <span class="contact-way__icon"><span class="material-symbols-rounded" aria-hidden="true">edit_square</span></span>アプリ内のフィードバック
+            </h2>
+            <div class="contact-way__body">
+              <p>ご意見・ご要望は、アプリの「<span class="logotype">ZONAVI</span>アンケート」から送れます。ご回答は今後の改善に活用します。所要時間：約1〜2分</p>
+              <ol class="app-path" aria-label="アプリ内の場所">
+                <li><span>リンク</span></li>
+                <li><span>その他</span></li>
+                <li><span>ご意見・ご要望</span></li>
+              </ol>
+            </div>
+            <p class="contact-way__note">アンケートには返信先を書く欄がありません。お返事が必要な内容は、メールでお送りください。</p>
+          </section>
+        </div>
+
+        <section class="contact__topics" id="topics" aria-labelledby="topicsTitle">
+          <h2 class="contact__heading" id="topicsTitle">ご用件別のご案内</h2>
+          <div class="contact__topic-list">
+            <section class="contact-topic contact-topic--account">
+              <h3>
+                <span class="contact-way__icon"><span class="material-symbols-rounded" aria-hidden="true">person_remove</span></span>アカウントを削除したい
+              </h3>
+              <p>アプリ内から、いつでもご自身で削除できます。セキュリティのため、削除の前に本人確認が必要です（もう一度ログインします）。</p>
+              <ol class="app-path" aria-label="アプリ内の場所">
+                <li><span>設定</span></li>
+                <li><span>アカウント設定</span></li>
+                <li><span>アカウントを削除</span></li>
+              </ol>
+              <blockquote class="contact-quote">
+                <p>この操作は取り消せません。プロフィールや設定など、アカウントに関連するすべてのデータが完全に削除されます。</p>
+              </blockquote>
+            </section>
+
+            <section class="contact-topic contact-topic--usage">
+              <h3>
+                <span class="contact-way__icon"><span class="material-symbols-rounded" aria-hidden="true">bar_chart</span></span>利用状況の記録を止めたい
+              </h3>
+              <p>記録しているのは匿名の利用回数のみで、個人情報は送信しません。設定からいつでも記録を停止できます。</p>
+              <ol class="app-path" aria-label="アプリ内の場所">
+                <li><span>設定</span></li>
+                <li><span>利用状況の記録</span></li>
+              </ol>
+            </section>
+
+            <section class="contact-topic contact-topic--campus">
+              <h3>
+                <span class="contact-way__icon"><span class="material-symbols-rounded" aria-hidden="true">school</span></span>大学・スクールバス・学食について
+              </h3>
+              <p>本アプリは、東京造形大学の情報を提供する非公式の第三者アプリです。大学の公式情報が必要な場合は、大学公式サイトおよび公式窓口をご利用ください。</p>
+              <p>時刻表・メニューなど重要な情報は必ず公式掲示板・学内アナウンス等で確認してください。</p>
+              <ul class="contact-links">
+                <li><a href="https://www.zokei.ac.jp" target="_blank" rel="noopener">東京造形大学公式サイト<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span></a></li>
+                <li><a href="https://www.zokei.ac.jp/university/access/" target="_blank" rel="noopener">スクールバス時刻表<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span></a></li>
+                <li><a href="https://www.zokei.ac.jp/university/cafeteria/" target="_blank" rel="noopener">学食メニュー<span class="material-symbols-rounded" aria-hidden="true">open_in_new</span></a></li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <p class="legal__source">
+          <span class="material-symbols-rounded" aria-hidden="true">info</span>
+          <span>個人情報の取り扱いは<a href="privacy.html">プライバシーポリシー</a>、ご利用の条件は<a href="terms.html">利用規約</a>をご覧ください。</span>
+        </p>
+
+        <a class="subpage__back" href="index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>トップへ戻る
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <a class="brand brand--full" href="index.html">
+          <img class="brand__mark" src="img/app-icon.webp" width="512" height="512" alt="">
+          <img class="brand__word" src="img/zonavi-wordmark.webp" width="1400" height="287" alt="ZONAVI">
+        </a>
+        <p class="site-footer__tagline">あなたの造形生活を、もっと近くに。</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="フッターメニュー">
+        <ul class="global-nav__list">
+          <li class="site-footer__item"><a class="site-footer__link" href="terms.html">利用規約</a></li>
+          <li class="site-footer__item"><a class="site-footer__link" href="privacy.html">プライバシーポリシー</a></li>
+          <li class="site-footer__item"><a class="site-footer__link" href="contact.html">お問い合わせ</a></li>
+        </ul>
+      </nav>
+
+      <p class="site-footer__copy">&copy; <span data-current-year>2026</span> <span class="logotype">ZONAVI</span></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+
+</html>

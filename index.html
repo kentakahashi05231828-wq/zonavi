@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZONAVI — あなたの造形生活を、もっと近くに。</title>
+  <meta name="description" content="ZONAVI は東京造形大学の利用者に向けた、学生生活で知りたい情報をひとつにまとめたポータルアプリです。スクールバス時刻表・学食メニュー・時間割・各サイトリンクをアプリひとつで。iPhone 向けに App Store で無料配信中。">
+  <meta name="theme-color" content="#0F3541">
+  <!-- ▼公開 URL（GitHub Pages）。ドメインを変えるときは、この 1 行と下の og:url / og:image /
+       twitter:image、robots.txt・sitemap.xml の URL を一緒に差し替える -->
+  <link rel="canonical" href="https://kentakahashi05231828-wq.github.io/zonavi/">
+
+  <!-- ファビコン -->
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- OGP / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZONAVI">
+  <meta property="og:title" content="ZONAVI — あなたの造形生活を、もっと近くに。">
+  <meta property="og:description" content="スクールバス時刻表・学食メニュー・時間割・各サイトリンク。東京造形大学の学生生活で知りたい情報をひとつにまとめたポータルアプリ。">
+  <meta property="og:url" content="https://kentakahashi05231828-wq.github.io/zonavi/">
+  <meta property="og:image" content="https://kentakahashi05231828-wq.github.io/zonavi/img/ogp.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ZONAVI — あなたの造形生活を、もっと近くに。">
+  <meta name="twitter:description" content="スクールバス時刻表・学食メニュー・時間割・各サイトリンク。東京造形大学の学生生活で知りたい情報をひとつにまとめたポータルアプリ。">
+  <meta name="twitter:image" content="https://kentakahashi05231828-wq.github.io/zonavi/img/ogp.jpg">
+
+  <!-- iOS Smart App Banner -->
+  <meta name="apple-itunes-app" content="app-id=6793324782">
+
+  <!-- フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
+
+  <!-- スタイル -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app-cards.css">
+  <link rel="stylesheet" href="css/pv.css">
+  <!-- 文字を 1 字ずつ出す前に全文が一瞬見えないよう、JS があることを先に伝える -->
+  <script>document.documentElement.classList.add('pv-js');</script>
+
+  <!-- 構造化データ -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ZONAVI",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "iOS",
+    "description": "東京造形大学の利用者に向けた、学生生活で知りたい情報をひとつにまとめたポータルアプリ。",
+    "url": "https://apps.apple.com/app/zonavi/id6793324782",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">本文へスキップ</a>
+
+  <!-- 背景の色だまり（PV の amb）。色は今いるセクションに合わせて js/pv.js が変える -->
+  <div class="pv-amb" aria-hidden="true"><span></span><span></span></div>
+
+
+  <!-- ===== ヘッダー ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <img class="brand__word" src="img/zonavi-wordmark.webp" width="1400" height="287" alt="ZONAVI">
+      </a>
+
+      <nav class="global-nav" id="globalNav" aria-label="メインメニュー">
+        <ul class="global-nav__list">
+          <li class="global-nav__item"><a class="global-nav__link" href="#about">サービス概要</a></li>
+          <li class="global-nav__item"><a class="global-nav__link" href="#experience">新しい体験</a></li>
+          <li class="global-nav__item"><a class="global-nav__link" href="#download">ダウンロード</a></li>
+        </ul>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-controls="globalNav" aria-expanded="false">
+        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        <span class="visually-hidden">メニューを開く</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== ヒーロー ===== -->
+    <section class="hero" id="top">
+      <div class="container hero__inner">
+        <h1 class="hero__title">
+          <img class="hero__title-icon" src="img/app-icon.webp" width="512" height="512" alt="">
+          <img class="hero__title-word" src="img/zonavi-wordmark.webp" width="1400" height="287" alt="ZONAVI">
+        </h1>
+        <p class="hero__tagline" data-pv-text="converge" data-pv-onload="650"><span class="pv-nb">あなたの造形生活を、</span><span class="pv-nb">もっと近くに。</span></p>
+
+      </div>
+
+      <div class="hero__download">
+        <picture class="ios-note">
+          <!-- 700px 以下では青いブロブの上ではなく明るい面に乗るため濃紺版 -->
+          <source media="(max-width: 700px)" srcset="img/ios-note-dark.webp">
+          <img src="img/ios-note-light.webp" width="502" height="176" alt="iOS / iPhone のみ対応してます">
+        </picture>
+        <a class="badge-appstore" href="https://apps.apple.com/app/zonavi/id6793324782" target="_blank" rel="noopener">
+          <img src="img/badge-appstore.webp" width="508" height="187" alt="App Store からダウンロード">
+        </a>
+      </div>
+
+      <!-- 背景と端末はひとつの「カメラ」に載せ、スクリーンセーバーのようにゆっくり動かす。
+           一緒に動くので、端末が階段から浮かない。ロゴと文字はこの外にあり、動かない -->
+      <div class="hero__scene">
+        <div class="hero__bg">
+          <picture>
+            <!-- スマホは縦長にクロップした版を使う -->
+            <source media="(max-width: 700px)" srcset="img/hero-bg-portrait.webp">
+            <source srcset="img/hero-bg-1280.webp 1280w, img/hero-bg.webp 1920w, img/hero-bg-2560.webp 2560w"
+              sizes="100vw">
+            <img src="img/hero-bg.webp" width="1920" height="1080" alt="" fetchpriority="high">
+          </picture>
+        </div>
+
+        <!-- 壁の上をゆっくり動く日の光（PV の色だまりと同じ揺れ方） -->
+        <div class="hero__light" aria-hidden="true"><span></span><span></span></div>
+
+        <!-- 端末は背景の階段に接地させるため、ヒーロー基準で絶対配置する -->
+        <div class="hero__phone">
+          <img src="img/hero-phone.webp" width="661" height="1400" fetchpriority="high"
+            alt="ZONAVI のホーム画面。スクールバスの発車カウントダウンと今日の学食メニューが並んでいる">
+          <!-- 画面のスクールバスのカード。PV と同じく、スクリーンショットの上に HTML のカードを重ねて秒を刻む -->
+          <div class="hero__live pv-ui" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ZONAVIとは ===== -->
+    <section class="section about" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="section-title" data-pv-text="blur"><span class="logotype">ZONAVI</span>とは</h2>
+          <p class="section-lead" data-pv-text="type" data-pv-per="30"
+            data-pv-gather="directions_bus:#4786E8 restaurant:#F8933B calendar_month:#4A9B82 notifications_active:#E8756A widgets:#4786E8 near_me:#E8756A">東京造形大学の利用者に向けた、学生生活で知りたい情報を<span data-pv-c="#4786E8">ひとつに</span>まとめたポータルアプリです。</p>
+        </div>
+
+        <svg class="zc-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <!-- アプリの busillust_card（テンプレート描画・各図形 10%）-->
+          <symbol id="zc-bus-illust" viewBox="0 0 196.84 160.55"><g fill="currentColor" opacity=".1"><path d="M190.82,123.41c1.41,17.12-17.81,25.81-28.99,12.29l28.99-12.29Z"/><ellipse cx="90.68" cy="142.14" rx="18.89" ry="18.41"/><path d="M195.72,67.4c-.44-15.81-.07-46.99-12.27-58.81C172.96-1.59,136.77-.18,122.72.44c-20.66.91-32.92,1.26-51.74,10.62-17.92,8.92-38.56,22.02-54.65,33.96C9.98,49.74,1.91,54.23.46,62.51c-1.89,10.81,2.41,42.58,6.25,53.23,1.48,4.11,4.8,8.75,9.01,10.54,1.37-6.21,6.71-10.85,13.1-10.85,7.43,0,13.45,6.26,13.45,13.99,0,1.19-.16,2.33-.42,3.43.04.04.07.11.12.14l26.77,5.5c1.78-10.25,10.93-18.05,21.95-18.05,12.3,0,22.27,9.71,22.27,21.7,0,1.65-.19,3.25-.55,4.79,6.25.33,12.36-.6,18.35-2.36,15.41-4.52,37.2-12.7,52-19.11,6.65-2.88,12.7-7.63,13.55-15.44,1.37-12.54-.21-29.77-.57-42.62ZM19.46,85.32c-2.56.64-7.64,2.17-9.08-.57-1.71-3.24-3.76-12.16-2.75-15.62.39-1.31,9.69-7.62,11.24-7.93,2.4-.48,3.11.44,3.72,2.6.95,3.36,1.73,11.42,1.88,15.06.22,5.43.07,5.18-5.01,6.46ZM37.88,85.14c-.62,0-5.41-1.45-5.79-2.01-.87-1.29-2.01-6.53-2.43-8.37-.87-3.81-2.69-11.22-.93-14.61,1.26-2.44,9.59-7.09,12.18-5.37,1.3.86,6.63,26.77,7.09,30.36h-10.12ZM80.6,85.17c-6.7,2.38-20.83,1.39-25.22-4.93-1.63-2.35-8.2-21.97-8.41-24.98-.18-2.51.6-3.08,2.51-4.47,3.46-2.52,15.54-7.56,19.75-8.15,2.07-.29,6.13-.89,7.13,1.34l7.16,33.84c.06,3.81,1.19,5.89-2.91,7.34ZM108.52,100.95c-9.78-14.42-21.29-42.77-18.78-60.21,2.06-14.29,29.34-17.61,40.78-18.29,9.75-.59,21.31-.5,31.02.39,5.22.48,19.2,2.18,22.71,5.74,7.71,7.82,8.25,34.18,7.66,44.81-.12,2.12-1.02,11.15-1.94,12.28-.49.61-2.75,1.97-3.59,2.43-12.07,6.73-53.49,17.14-67.59,18.3-6.88.57-6.72-.19-10.28-5.44ZM131.97,135.94c-14.24,2.21-17.01-22.26-4.22-24.43,14.75-2.5,17.05,22.44,4.22,24.43ZM187.19,115.68c-8.6,4.45-12.81-12.09-4.31-17.97.58-.4,1.03-.83,1.76-.99,8.58-1.9,10.61,14.79,2.54,18.96Z"/><ellipse cx="28.82" cy="129.21" rx="11.26" ry="11.71"/></g></symbol>
+          <!-- アプリの washoku（副菜のバッジ）-->
+          <symbol id="zc-washoku" viewBox="0 -960 960 960"><path fill="currentColor" d="m280-120-61-184q-36-20-61-53t-36-75L80-600h800l-42 168q-11 42-36 75t-61 53l-61 184H280Zm58-80h284l27-80H311l27 80Zm-22-160h328q42 0 74-25.5t42-65.5l18-69H182l18 69q10 40 42 65.5t74 25.5Zm484-240h-80v-50q0-21-14-35.5T672-700q-11 0-22 5t-20 15H507l-10-36q-5-20-21-32t-36-12q-18 0-32.5 9.5T385-724l-19 44h-86q-17 0-28.5 11.5T240-640v40h-80v-40q0-50 34.5-85t83.5-35q8 0 17 1.5t17 3.5q17-38 51.5-61.5T440-840q48 0 84.5 28.5T574-737q19-20 44-31.5t53-11.5q54 0 91.5 38t37.5 92v50Zm-320 80ZM338-200h284-284Z"/></symbol>
+        </svg>
+
+        <ul class="about__grid">
+          <!-- スクールバス時刻表 -->
+          <li class="about__item reveal">
+            <article class="feature-card">
+              <div class="feature-card__visual">
+                <div class="card-media app-card app-card--bus" role="img"
+                  aria-label="スクールバスの画面。出発までの残り時間がカウントダウンし、大学行きと相原駅行きが切り替わる">
+                  <div class="zc zc--bus" data-zc="bus" data-dir="uni" aria-hidden="true">
+                    <div class="zc__body">
+                      <span class="zc-bus-illu zc-bus-illu--uni is-in" data-illu="uni"><svg viewBox="0 0 196.84 160.55"><use href="#zc-bus-illust"></use></svg></span>
+                      <span class="zc-bus-illu zc-bus-illu--sta" data-illu="sta"><svg viewBox="0 0 196.84 160.55"><use href="#zc-bus-illust"></use></svg></span>
+                      <div class="zc__head"><span class="zc__head-icon material-symbols-rounded">directions_bus</span><span class="zc__head-title">スクールバス</span></div>
+                      <div class="zc-tabs">
+                        <span class="zc-tabs__glow"></span><span class="zc-tabs__ind"></span>
+                        <span class="zc-tabs__label" data-tab="uni">大学行き</span>
+                        <span class="zc-tabs__label" data-tab="sta">相原駅行き</span>
+                      </div>
+                      <div class="zc-pages">
+                        <div class="zc-pages__track">
+                          <div class="zc-page" data-page="uni">
+                            <div class="zc-cd" data-zc-cd>
+                              <span class="zc-cd__label"><span class="zc-cd__dot"></span><span data-zc-label>出発まで</span></span>
+                              <span class="zc-cd__time"><span class="zc-cd__num zc-cd__num--min" data-zc-min>09</span><span class="zc-cd__unit">分</span><span class="zc-cd__num zc-cd__num--sec" data-zc-sec>51</span><span class="zc-cd__unit">秒</span></span>
+                            </div>
+                            <div class="zc-chips" data-zc-chips><span class="zc-chips__hour">17 :</span><span class="zc-chip is-past">02</span><span class="zc-chip is-next">12</span><span class="zc-chip">22</span><span class="zc-chip">32</span><span class="zc-chip">44</span><span class="zc-chip">58</span></div>
+                          </div>
+                          <div class="zc-page" data-page="sta">
+                            <div class="zc-cd" data-zc-cd>
+                              <span class="zc-cd__label"><span class="zc-cd__dot"></span><span data-zc-label>出発まで</span></span>
+                              <span class="zc-cd__time"><span class="zc-cd__num zc-cd__num--min" data-zc-min>04</span><span class="zc-cd__unit">分</span><span class="zc-cd__num zc-cd__num--sec" data-zc-sec>51</span><span class="zc-cd__unit">秒</span></span>
+                            </div>
+                            <div class="zc-chips" data-zc-chips><span class="zc-chips__hour">17 :</span><span class="zc-chip is-next">07</span><span class="zc-chip">17</span><span class="zc-chip">27</span><span class="zc-chip">39</span><span class="zc-chip">53</span></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="zc__btn">全ての時刻表を見る</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title" data-pv-text="blur">スクールバス時刻表</h3>
+                <p class="feature-card__desc">カウントダウンや全ての時刻表を確認</p>
+              </div>
+            </article>
+          </li>
+
+          <!-- 学食メニュー -->
+          <li class="about__item reveal">
+            <article class="feature-card">
+              <div class="feature-card__visual">
+                <div class="card-media app-card app-card--food" role="img"
+                  aria-label="学食メニューの画面。今日のメニューと価格の一覧がスクロールする">
+                  <div class="zc zc--food" data-zc="food" aria-hidden="true">
+                    <div class="zc__body">
+                      <img class="zc-food-illu" src="img/app/lunch-illust.svg" width="189" height="205" alt="" decoding="async">
+                      <div class="zc__head"><span class="zc__head-icon material-symbols-rounded">restaurant</span><span class="zc__head-title">学食メニュー</span></div>
+                      <div class="zc-menu" data-zc-menu>
+                        <div class="zc-menu__list" data-zc-list>
+                        <div class="zc-row"><span class="zc-badge">A</span><span class="zc-row__name">麻婆豆腐</span><span class="zc-row__price">480円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row"><span class="zc-badge">B</span><span class="zc-row__name is-long">チキンヒレカツバジルトマトソース</span><span class="zc-row__price">540円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row"><span class="zc-badge">C</span><span class="zc-row__name">焼肉と野菜炒め</span><span class="zc-row__price">590円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row"><span class="zc-badge zc-badge--event"><span class="material-symbols-rounded">star</span></span><span class="zc-row__name is-long">キノコとベーコンのクリームスパゲティ</span><span class="zc-row__price">460円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row"><span class="zc-badge"><span class="material-symbols-rounded">restaurant</span></span><span class="zc-row__name">ポークカレー</span><span class="zc-row__price">330円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row"><span class="zc-badge"><span class="material-symbols-rounded">restaurant</span></span><span class="zc-row__name">塩バターコーンラーメン</span><span class="zc-row__price">450円</span></div>
+                        <span class="zc-div zc-div--dash"></span>
+                        <div class="zc-row zc-row--side"><span class="zc-badge zc-badge--side"><svg viewBox="0 0 960 960"><use href="#zc-washoku"></use></svg></span><span class="zc-row__name">金平ごぼう</span><span class="zc-row__price">60円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row zc-row--side"><span class="zc-badge zc-badge--side"><svg viewBox="0 0 960 960"><use href="#zc-washoku"></use></svg></span><span class="zc-row__name">菜の花のピーナッツ和え</span><span class="zc-row__price">60円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row zc-row--side"><span class="zc-badge zc-badge--side"><svg viewBox="0 0 960 960"><use href="#zc-washoku"></use></svg></span><span class="zc-row__name">冷奴</span><span class="zc-row__price">60円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row zc-row--side"><span class="zc-badge zc-badge--side"><svg viewBox="0 0 960 960"><use href="#zc-washoku"></use></svg></span><span class="zc-row__name">ポテトサラダ</span><span class="zc-row__price">100円</span></div>
+                        <span class="zc-div"></span>
+                        <div class="zc-row zc-row--side"><span class="zc-badge zc-badge--side"><svg viewBox="0 0 960 960"><use href="#zc-washoku"></use></svg></span><span class="zc-row__name">味噌汁　油揚げ・ワカメ</span><span class="zc-row__price">50円</span></div>
+                        </div>
+                        <span class="zc-scrollbar" data-zc-sb></span>
+                      </div>
+                      <div class="zc__btn">今週のメニューを見る</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title" data-pv-text="blur">学食メニュー</h3>
+                <p class="feature-card__desc">今日の学食・今週の学食メニューを確認</p>
+              </div>
+            </article>
+          </li>
+
+          <!-- 時間割・年間スケジュール（縦 2 段分） -->
+          <li class="about__item about__item--tall reveal">
+            <article class="feature-card">
+              <div class="feature-card__visual">
+                <div class="card-media app-card app-card--edu" role="img"
+                  aria-label="時間割と年間スケジュールの画面。曜日と時限のマス目に授業が登録されていて、年間スケジュールのタブに切り替わる">
+                  <div class="zc zc--edu" data-zc="edu" data-tab="timetable" aria-hidden="true">
+                    <div class="zc__body">
+                      <div class="zc__head"><span class="zc__head-icon material-symbols-rounded">calendar_today</span><span class="zc__head-title">予定</span></div>
+                      <div class="zc-tabs">
+                        <span class="zc-tabs__glow"></span><span class="zc-tabs__ind"></span>
+                        <span class="zc-tabs__label" data-tab="timetable">時間割</span>
+                        <span class="zc-tabs__label" data-tab="annual">年間スケジュール</span>
+                      </div>
+                      <div class="zc-pages">
+                        <div class="zc-pages__track">
+                          <div class="zc-page">
+                            <div class="zc-tt">
+                              <div class="zc-tt__head">
+                                <span class="zc-tt__corner"></span>
+                                <span class="zc-tt__wd">月</span>
+                                <span class="zc-tt__wd is-today"><span>火</span></span>
+                                <span class="zc-tt__wd">水</span>
+                                <span class="zc-tt__wd">木</span>
+                                <span class="zc-tt__wd">金</span>
+                              </div>
+                              <div class="zc-tt__body">
+                              <div class="zc-tt__col zc-tt__col--period">
+                                <span class="zc-tt__period"><span class="zc-tt__time">09:00</span><span class="zc-tt__num">1</span><span class="zc-tt__time">10:40</span></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__period"><span class="zc-tt__time">10:50</span><span class="zc-tt__num">2</span><span class="zc-tt__time">12:30</span></span>
+                                <span class="zc-tt__sep zc-tt__sep--lunch"></span>
+                                <span class="zc-tt__period"><span class="zc-tt__time">13:20</span><span class="zc-tt__num">3</span><span class="zc-tt__time">15:00</span></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__period"><span class="zc-tt__time">15:10</span><span class="zc-tt__num">4</span><span class="zc-tt__time">16:50</span></span>
+                              </div>
+                              <div class="zc-tt__col">
+                                <span class="zc-tt__slot"></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"></span>
+                                <span class="zc-tt__sep zc-tt__sep--lunch"></span>
+                                <span class="zc-tt__slot"></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"></span>
+                              </div>
+                              <div class="zc-tt__col zc-tt__col--today">
+                                <span class="zc-tt__slot"></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"><span class="zc-class zc-class--orange"><span class="zc-class__name">デザインB</span><span class="zc-class__room">7-406</span></span></span>
+                                <span class="zc-tt__sep zc-tt__sep--lunch"></span>
+                                <span class="zc-tt__slot"></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"></span>
+                              </div>
+                              <div class="zc-tt__col">
+                                <span class="zc-tt__slot"><span class="zc-class zc-class--orange"><span class="zc-class__name">工芸装飾史A</span><span class="zc-class__room">4-D</span></span></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"><span class="zc-class zc-class--orange"><span class="zc-class__name">絵画表現論A</span><span class="zc-class__room">4-A</span></span></span>
+                                <span class="zc-tt__sep zc-tt__sep--lunch"></span>
+                                <span class="zc-tt__slot"><span class="zc-class zc-class--orange"><span class="zc-class__name">アニメーション論A</span><span class="zc-class__room">4-E</span></span></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"></span>
+                              </div>
+                              <div class="zc-tt__col">
+                                <span class="zc-tt__slot zc-tt__slot--span2"><span class="zc-class zc-class--pink"><span class="zc-class__name">メディアデザイン研究C</span><span class="zc-class__room">7-406</span></span></span>
+                                <span class="zc-tt__sep zc-tt__sep--lunch"></span>
+                                <span class="zc-tt__slot"></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"></span>
+                              </div>
+                              <div class="zc-tt__col">
+                                <span class="zc-tt__slot"><span class="zc-class zc-class--purple"><span class="zc-class__name">サステナブルデザイン論C</span><span class="zc-class__room">4-C</span></span></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"><span class="zc-class zc-class--purple"><span class="zc-class__name">写真史A</span><span class="zc-class__room">4-C</span></span></span>
+                                <span class="zc-tt__sep zc-tt__sep--lunch"></span>
+                                <span class="zc-tt__slot"></span>
+                                <span class="zc-tt__sep"></span>
+                                <span class="zc-tt__slot"></span>
+                              </div>
+                              </div>
+                              <span class="zc-tt__rule"></span>
+                              <span class="zc-memo"><span class="material-symbols-rounded">article</span>メモを見る<span class="material-symbols-rounded zc-memo__chev">chevron_right</span></span>
+                            </div>
+                          </div>
+                          <div class="zc-page">
+                            <div class="zc-annual"><div class="zc-annual__inner" data-zc-annual><img src="img/app/annual-schedule.webp" width="1008" height="1417" alt="" loading="lazy" decoding="async"></div></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title" data-pv-text="blur">時間割・年間スケジュール</h3>
+                <p class="feature-card__desc">時間割を登録、年間スケジュールを確認</p>
+              </div>
+            </article>
+          </li>
+
+          <!-- 各サイトリンク（横 2 列分） -->
+          <li class="about__item about__item--wide reveal">
+            <article class="feature-card">
+              <div class="feature-card__visual">
+                <img class="card-media card-media--peek" src="img/card-links.webp"
+                  width="1000" height="496" loading="lazy"
+                  alt="ZONAVI のリンク画面。CampusNet や大学公式サイト、JR 横浜線の運行情報などが一覧で並んでいる">
+              </div>
+              <div class="feature-card__body">
+                <h3 class="feature-card__title" data-pv-text="blur">各サイトリンク</h3>
+                <p class="feature-card__desc">CampusNet だけでなく JR 横浜線遅延情報など確認</p>
+              </div>
+            </article>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== もっと身近に、新しい体験を。 =====
+         カンプでは 03 / 04 が別の画面なので 2 画面続く。
+         見出しとリード文は据え置いて、下の要素だけが入れ替わるように、
+         見た目の見出しは 1 枚だけ sticky で浮かせている。
+         各セクションの中の見出しは場所取り（と読み上げ）用に残して透明にする。 -->
+    <div class="duo">
+      <div class="duo__head" aria-hidden="true">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 class="section-title" data-pv-text="blur">もっと身近に、<span data-pv-c="loop">新しい体験を。</span></h2>
+            <p class="section-lead" data-pv-text="type">Web アプリとして生まれた <span class="logotype">ZONAVI</span> が<span data-pv-c="#4786E8">ネイティブアプリ</span>へ。造形生活をより便利にする新しい体験を提供します。</p>
+          </div>
+        </div>
+      </div>
+
+      <section class="section experience" id="experience">
+        <div class="container">
+          <div class="section-head section-head--ghost">
+            <h2 class="section-title">もっと身近に、新しい体験を。</h2>
+            <p class="section-lead">Web アプリとして生まれた <span class="logotype">ZONAVI</span> がネイティブアプリへ。造形生活をより便利にする新しい体験を提供します。</p>
+          </div>
+
+          <!-- Before / After 比較 -->
+          <div class="compare">
+            <!-- Before：Web アプリ -->
+            <div class="compare__phone compare__phone--before">
+              <img class="compare__shot" src="img/compare-web.webp" width="1700" height="2428"
+                loading="lazy"
+                alt="Web アプリ版 ZONAVI の画面。バス・学食・時間割がカードで縦に並んでいる">
+            </div>
+
+            <!-- 比較表 -->
+            <div class="compare__table">
+              <div class="compare__heads">
+                <p class="compare__head compare__head--before">
+                  <span class="compare__chip compare__chip--before">Before</span>
+                  <span class="compare__head-sub">Web アプリ</span>
+                </p>
+                <p class="compare__head compare__head--arrow" aria-hidden="true">
+                  <span class="compare__evolve"></span>
+                </p>
+                <p class="compare__head compare__head--after">
+                  <span class="compare__chip compare__chip--after">After</span>
+                  <span class="compare__head-sub">ネイティブアプリ</span>
+                </p>
+              </div>
+
+              <ul class="compare__list">
+                <li class="compare__row">
+                  <span class="compare__no" aria-hidden="true"></span>
+                  <span class="compare__feature">
+                    <span class="compare__icon" aria-hidden="true"><span class="material-symbols-rounded">wifi_off</span></span>
+                    <span class="compare__label">オフライン</span>
+                  </span>
+                  <span class="compare__yes"><span class="material-symbols-rounded" aria-hidden="true">check</span><span class="visually-hidden">ネイティブアプリのみ対応</span></span>
+                </li>
+                <li class="compare__row">
+                  <span class="compare__no" aria-hidden="true"></span>
+                  <span class="compare__feature">
+                    <span class="compare__icon" aria-hidden="true"><span class="material-symbols-rounded">notifications</span></span>
+                    <span class="compare__label">通知</span>
+                  </span>
+                  <span class="compare__yes"><span class="material-symbols-rounded" aria-hidden="true">check</span><span class="visually-hidden">ネイティブアプリのみ対応</span></span>
+                </li>
+                <li class="compare__row">
+                  <span class="compare__no" aria-hidden="true"></span>
+                  <span class="compare__feature">
+                    <span class="compare__icon" aria-hidden="true"><span class="material-symbols-rounded">widgets</span></span>
+                    <span class="compare__label">ウィジェット</span>
+                  </span>
+                  <span class="compare__yes"><span class="material-symbols-rounded" aria-hidden="true">check</span><span class="visually-hidden">ネイティブアプリのみ対応</span></span>
+                </li>
+                <li class="compare__row">
+                  <span class="compare__no" aria-hidden="true"></span>
+                  <span class="compare__feature">
+                    <span class="compare__icon" aria-hidden="true"><span class="material-symbols-rounded">dark_mode</span></span>
+                    <span class="compare__label">ダークモード</span>
+                  </span>
+                  <span class="compare__yes"><span class="material-symbols-rounded" aria-hidden="true">check</span><span class="visually-hidden">ネイティブアプリのみ対応</span></span>
+                </li>
+                <li class="compare__row">
+                  <span class="compare__no" aria-hidden="true"></span>
+                  <span class="compare__feature">
+                    <span class="compare__icon" aria-hidden="true"><span class="material-symbols-rounded">near_me</span></span>
+                    <span class="compare__label">位置情報</span>
+                  </span>
+                  <span class="compare__yes"><span class="material-symbols-rounded" aria-hidden="true">check</span><span class="visually-hidden">ネイティブアプリのみ対応</span></span>
+                </li>
+                <li class="compare__row">
+                  <span class="compare__no" aria-hidden="true"></span>
+                  <span class="compare__feature">
+                    <span class="compare__icon" aria-hidden="true"><span class="material-symbols-rounded">center_focus_strong</span></span>
+                    <span class="compare__label">AI 画像認識</span>
+                  </span>
+                  <span class="compare__yes"><span class="material-symbols-rounded" aria-hidden="true">check</span><span class="visually-hidden">ネイティブアプリのみ対応</span></span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- After：ネイティブアプリ -->
+            <div class="compare__phone compare__phone--after">
+              <img class="compare__shot" src="img/compare-native.webp" width="1700" height="2428"
+                loading="lazy"
+                alt="ネイティブアプリ版 ZONAVI のホーム画面。天気・バスのカウントダウン・学食メニューがまとまっている">
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===== もっと身近に、新しい体験を。（ネイティブ機能） ===== -->
+      <section class="section experience" id="features">
+        <div class="container">
+          <div class="section-head section-head--ghost">
+            <h2 class="section-title">もっと身近に、新しい体験を。</h2>
+            <p class="section-lead">Web アプリとして生まれた <span class="logotype">ZONAVI</span> がネイティブアプリへ。造形生活をより便利にする新しい体験を提供します。</p>
+          </div>
+
+          <!-- ネイティブアプリで増えた 6 つの体験 -->
+          <ul class="natives">
+            <!-- 1. オフライン対応 -->
+            <li class="reveal">
+              <article class="feature-card">
+                <div class="feature-card__visual">
+                  <div class="native-visual pv-stage" data-pv-stage="offline" role="img"
+                    aria-label="機内モードを入れても、ZONAVI のバスのカードは出発までを数え続け、行き先も切り替えられる"></div>
+                </div>
+                <div class="feature-card__body">
+                  <h3 class="feature-card__title" data-pv-text="blur">オフライン対応</h3>
+                  <p class="feature-card__desc">電波がなくても情報を表示・利用</p>
+                </div>
+              </article>
+            </li>
+
+            <!-- 2. 通知 -->
+            <li class="reveal">
+              <article class="feature-card">
+                <div class="feature-card__visual">
+                  <div class="native-visual pv-stage" data-pv-stage="notify" role="img"
+                    aria-label="通知を何分前に送るかを選ぶと、ロック画面にスクールバスの出発 10 分前と授業のメモの通知が届く"></div>
+                </div>
+                <div class="feature-card__body">
+                  <h3 class="feature-card__title" data-pv-text="blur">通知</h3>
+                  <p class="feature-card__desc">バスの乗り遅れや授業のメモを通知</p>
+                </div>
+              </article>
+            </li>
+
+            <!-- 3. ウィジェット -->
+            <li class="reveal">
+              <article class="feature-card">
+                <div class="feature-card__visual">
+                  <div class="native-visual pv-stage" data-pv-stage="widget" role="img"
+                    aria-label="ホーム画面に置く ZONAVI のウィジェット。小は次のバス、中は今日の時間割、大はバスと学食"></div>
+                </div>
+                <div class="feature-card__body">
+                  <h3 class="feature-card__title" data-pv-text="blur">ウィジェット</h3>
+                  <p class="feature-card__desc">アプリを開かず情報をすぐ確認</p>
+                </div>
+              </article>
+            </li>
+
+            <!-- 4. ダークモード -->
+            <li class="reveal">
+              <article class="feature-card">
+                <div class="feature-card__visual">
+                  <div class="native-visual pv-stage" data-pv-stage="dark" role="img"
+                    aria-label="ZONAVI のホーム画面がライトモードからダークモードへ切り替わり、English 表示にも変わる"></div>
+                </div>
+                <div class="feature-card__body">
+                  <h3 class="feature-card__title" data-pv-text="blur">ダークモード</h3>
+                  <p class="feature-card__desc">好みに合わせて表示を切り替え</p>
+                </div>
+              </article>
+            </li>
+
+            <!-- 5. 位置情報 -->
+            <li class="reveal">
+              <article class="feature-card">
+                <div class="feature-card__visual">
+                  <div class="native-visual pv-stage" data-pv-stage="location" role="img"
+                    aria-label="現在地が大学に変わると、行き先表示とスクールバスのカードが大学行きから相原駅行きに切り替わる"></div>
+                </div>
+                <div class="feature-card__body">
+                  <h3 class="feature-card__title" data-pv-text="blur">位置情報</h3>
+                  <p class="feature-card__desc">現在地からバスの行き先を自動切替</p>
+                </div>
+              </article>
+            </li>
+
+            <!-- 6. AI 画像認識 -->
+            <li class="reveal">
+              <article class="feature-card">
+                <div class="feature-card__visual">
+                  <div class="native-visual pv-stage" data-pv-stage="ai" role="img"
+                    aria-label="時間割のスクリーンショットにピントを合わせて読み取ると、授業がアプリの時間割に入る"></div>
+                </div>
+                <div class="feature-card__body">
+                  <h3 class="feature-card__title" data-pv-text="blur">AI 画像認識</h3>
+                  <p class="feature-card__desc">時間割画像から内容を自動入力</p>
+                </div>
+              </article>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== ダウンロード ===== -->
+    <section class="section cta" id="download">
+      <div class="container cta__inner">
+        <div class="cta__lead reveal">
+          <h2 class="cta__title" data-pv-text="blur">今すぐダウンロードして、<br>新しくなった<span class="logotype">ZONAVI</span>を<span data-pv-c="#4786E8">体験しよう</span></h2>
+
+          <div class="cta__actions">
+            <p class="cta__qr">
+              <img src="img/qr-appstore.svg" width="168" height="168" alt="App Store の ZONAVI ページを開く QR コード" loading="lazy">
+            </p>
+
+            <div class="cta__dl">
+              <!-- どちらも数 KB なので遅延読み込みはせず、
+                   スナップで一気に表示されたときの欠けを防ぐ -->
+              <img class="ios-note" src="img/ios-note-dark.webp" width="502" height="176"
+                alt="iOS / iPhone のみ対応してます">
+              <a class="badge-appstore" href="https://apps.apple.com/app/zonavi/id6793324782" target="_blank" rel="noopener">
+                <img src="img/badge-appstore.webp" width="508" height="187" alt="App Store からダウンロード">
+              </a>
+            </div>
+          </div>
+
+          <p class="cta__free"><span class="logotype">ZONAVI</span>は無料でご利用いただけます。</p>
+          <p class="cta__disclaimer">＊<span class="logotype">ZONAVI</span>は東京造形大学の情報を提供する非公式の第三者アプリです。大学が公式に提供・運営するアプリではありません。バス時刻表・学食メニューは正確性を保証できません。</p>
+        </div>
+
+        <div class="cta__phone reveal">
+          <!-- ヒーローと同じホーム画面。書き出し画像（影つき）に差し替え -->
+          <img src="img/cta-phone.webp" width="1360" height="2351"
+            alt="ZONAVI のホーム画面" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== フッター ===== -->
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <a class="brand brand--full" href="#top">
+          <img class="brand__mark" src="img/app-icon.webp" width="512" height="512" alt="">
+          <img class="brand__word" src="img/zonavi-wordmark.webp" width="1400" height="287" alt="ZONAVI">
+        </a>
+        <p class="site-footer__tagline" data-pv-text="converge"><span class="pv-nb">あなたの造形生活を、</span><span class="pv-nb">もっと近くに。</span></p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="フッターメニュー">
+        <ul class="global-nav__list">
+          <li class="site-footer__item"><a class="site-footer__link" href="terms.html">利用規約</a></li>
+          <li class="site-footer__item"><a class="site-footer__link" href="privacy.html">プライバシーポリシー</a></li>
+          <li class="site-footer__item"><a class="site-footer__link" href="contact.html">お問い合わせ</a></li>
+        </ul>
+      </nav>
+
+      <p class="site-footer__copy">&copy; <span data-current-year>2026</span> <span class="logotype">ZONAVI</span></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/app-cards.js" defer></script>
+  <script src="js/pv.js" defer></script>
+  <script src="js/pv-features.js" defer></script>
+</body>
+
+</html>

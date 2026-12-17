@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 公開 URL（GitHub Pages）。ドメインを変えたらここも差し替える
+Sitemap: https://kentakahashi05231828-wq.github.io/zonavi/sitemap.xml

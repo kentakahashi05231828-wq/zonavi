@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ページが見つかりません — ZONAVI</title>
+  <meta name="description" content="お探しのページは見つかりませんでした。">
+  <meta name="theme-color" content="#0F3541">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">本文へスキップ</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand__word" src="img/zonavi-wordmark.webp" width="1400" height="287" alt="ZONAVI">
+      </a>
+
+      <nav class="global-nav" id="globalNav" aria-label="メインメニュー">
+        <ul class="global-nav__list">
+          <li class="global-nav__item"><a class="global-nav__link" href="index.html#about">サービス概要</a></li>
+          <li class="global-nav__item"><a class="global-nav__link" href="index.html#experience">新しい体験</a></li>
+          <li class="global-nav__item"><a class="global-nav__link" href="index.html#download">ダウンロード</a></li>
+        </ul>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-controls="globalNav" aria-expanded="false">
+        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        <span class="visually-hidden">メニューを開く</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="subpage">
+      <div class="container subpage__inner">
+        <h1 class="subpage__title">ページが見つかりません</h1>
+        <div class="subpage__body">
+          <p>お探しのページは、移動または削除された可能性があります。<br>
+          URL をお確かめのうえ、トップページからお探しください。</p>
+        </div>
+
+        <a class="subpage__back" href="index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>トップへ戻る
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <a class="brand brand--full" href="index.html">
+          <img class="brand__mark" src="img/app-icon.webp" width="512" height="512" alt="">
+          <img class="brand__word" src="img/zonavi-wordmark.webp" width="1400" height="287" alt="ZONAVI">
+        </a>
+        <p class="site-footer__tagline">あなたの造形生活を、もっと近くに。</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="フッターメニュー">
+        <ul class="global-nav__list">
+          <li class="site-footer__item"><a class="site-footer__link" href="terms.html">利用規約</a></li>
+          <li class="site-footer__item"><a class="site-footer__link" href="privacy.html">プライバシーポリシー</a></li>
+          <li class="site-footer__item"><a class="site-footer__link" href="contact.html">お問い合わせ</a></li>
+        </ul>
+      </nav>
+
+      <p class="site-footer__copy">&copy; <span data-current-year>2026</span> <span class="logotype">ZONAVI</span></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+
+</html>

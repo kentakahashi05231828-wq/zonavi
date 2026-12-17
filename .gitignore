@@ -1,0 +1,30 @@
+.DS_Store
+
+# 公開しないもの（ファイルは手元に残したまま、GitHub には上げない）
+/__o 2.html
+/design/
+/video/
+
+# img/ はサイトが読み込んでいるものだけを公開する（元データ・未使用の素材は除外）
+/img/*
+!/img/app/
+!/img/app-icon.webp
+!/img/badge-appstore.webp
+!/img/card-links.webp
+!/img/compare-native.webp
+!/img/compare-web.webp
+!/img/cta-phone.webp
+!/img/hero-bg.webp
+!/img/hero-bg-1280.webp
+!/img/hero-bg-2560.webp
+!/img/hero-bg-portrait.webp
+!/img/hero-phone.webp
+!/img/icon-192.png
+!/img/icon-512.png
+!/img/ios-note-dark.webp
+!/img/ios-note-light.webp
+!/img/ogp.jpg
+!/img/qr-appstore.svg
+!/img/section-bg.webp
+!/img/section-bg-2560.webp
+!/img/zonavi-wordmark.webp

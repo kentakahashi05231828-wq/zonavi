@@ -1,0 +1,1446 @@
+/* ===========================================================
+   pv.css — PV（ZONAVI_PV_v6）と同じ「動きの仕組み」をサイトに持ち込む
+   -----------------------------------------------------------
+   PV の書き出し元（promotion/pv の index.html）にある
+   色・イージング・バネ・部品（カード / ウィジェット / ガラスの通知 /
+   時間割）をそのまま移植している。値を変えるときは PV 側と揃えること。
+
+     01. トークン（色・イージング・バネ）
+     02. 文字の出し方（ぼけが晴れる / カーソルが打つ / 寄って一行になる）
+     03. ヒーローの登場（PV の冒頭：アイコン → ロゴがぬぐわれて出る）
+     04. 背景の色だまり（PV の amb）と、セクションを抜けるときの動き
+     05. カードのホバー（傾き＋光）
+     06. ネイティブ機能カードの小さな PV（.pv-stage）
+         06-a 共通 / 06-b スクールバスのカード / 06-c 各場面の部品
+   =========================================================== */
+
+/* ===========================================================
+   01. トークン
+   =========================================================== */
+@property --pv-cy { syntax: '<color>'; inherits: false; initial-value: #4786E8; }
+@property --pv-st { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --pv-w  { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --amb   { syntax: '<color>'; inherits: true; initial-value: #4786E8; }
+
+:root {
+  /* PV の :root と同じ値（＝アプリの DS.Color） */
+  --bus: #4786E8;
+  --sta: #E8756A;
+  --wsta: #ce6268;
+  --food: #F8933B;
+  --food-d: #C97220;
+  --edu: #75C2A8;
+  --edu-d: #4A9B82;
+  --main: #1e1e1a;
+  --muted: #6b7280;
+  --light: #9ca3af;
+  --line: #E8EAED;
+  --navy: #0F3541;
+
+  /* PV のイージング（bz(...) と同じ制御点） */
+  --pv-out: cubic-bezier(0.16, 1, 0.3, 1);     /* OUT */
+  --pv-io:  cubic-bezier(0.6, 0, 0.12, 1);     /* IO  */
+  --pv-in:  cubic-bezier(0.5, 0, 0.9, 0.5);    /* IN  */
+  --pv-e1:  cubic-bezier(0.3, 0, 0.1, 1);      /* E1  */
+  --pv-sw:  cubic-bezier(0.55, 0.04, 0.12, 1); /* SW_ */
+
+  /* PV の sp(t, r, z) を linear() にしたもの。非対応環境は近いベジェ */
+  --pv-sp-lab: cubic-bezier(0.3, 1.15, 0.5, 1);   /* sp(.6, .85)  0.72s */
+  --pv-sp-pop: cubic-bezier(0.3, 1.35, 0.5, 1);   /* sp(.55, .75) 0.66s */
+  --pv-sp-soft: cubic-bezier(0.25, 0.9, 0.35, 1); /* sp(.8, .9)   0.72s */
+
+  --amb: transparent;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --pv-sp-lab: linear(0, 0.0195, 0.0692, 0.1382, 0.2183, 0.3031, 0.3881, 0.4702, 0.5471, 0.6177, 0.6812, 0.7374, 0.7864, 0.8286, 0.8644, 0.8945, 0.9195, 0.9399, 0.9564, 0.9696, 0.98, 0.988, 0.994, 0.9984, 1.0016, 1.0038, 1.0052, 1.0059, 1.0063, 1.0063, 1.006, 1.0056, 1.0052, 1.0046, 1.0041, 1.0036, 1);
+    --pv-sp-pop: linear(0, 0.0195, 0.07, 0.1413, 0.2253, 0.3155, 0.4068, 0.4956, 0.5793, 0.6561, 0.7251, 0.7857, 0.8381, 0.8824, 0.9191, 0.9491, 0.9729, 0.9913, 1.0051, 1.015, 1.0217, 1.0258, 1.0279, 1.0284, 1.0277, 1.0261, 1.024, 1.0216, 1.019, 1.0164, 1.0139, 1.0116, 1.0095, 1.0075, 1.0058, 1.0044, 1);
+    --pv-sp-soft: linear(0, 0.0112, 0.0409, 0.0838, 0.1358, 0.1936, 0.2544, 0.3162, 0.3775, 0.437, 0.494, 0.5477, 0.598, 0.6444, 0.6871, 0.726, 0.7611, 0.7928, 0.8211, 0.8462, 0.8685, 0.8881, 0.9052, 0.9202, 0.9332, 0.9444, 0.9541, 0.9624, 0.9694, 0.9754, 0.9804, 0.9846, 0.9881, 0.991, 0.9933, 0.9953, 1);
+  }
+}
+
+/* ===========================================================
+   02. 文字の出し方
+   js/pv.js が [data-pv-text] の文字を 1 字（＋句読点・英単語）ずつ
+   <i class="pv-ch"> に分ける。読み上げ用に元の文は別に残している。
+   =========================================================== */
+.pv-ch {
+  display: inline-block;
+  font-style: normal;
+}
+
+/* 1 字ずつ分けると字と字のどこでも改行できてしまうので、
+   「あなたの造形生活を、／もっと近くに。」のように句ごとにまとめて折り返す */
+.pv-nb {
+  display: inline-block;
+}
+
+/* --- ぼけが晴れる（PV の text()：左から順にぼけが取れて出る） --- */
+[data-pv-text="blur"].is-armed .pv-ch {
+  opacity: 0;
+  filter: blur(0.32em);
+  transition: none;
+}
+
+[data-pv-text="blur"].is-armed.is-in .pv-ch {
+  opacity: 1;
+  filter: blur(0);
+  transition: opacity 0.42s var(--pv-out) var(--d, 0ms), filter 0.42s var(--pv-out) var(--d, 0ms);
+}
+
+/* --- カーソルが打つ（PV の typeTo()）。進み具合は JS が 1 フレームずつ描く --- */
+[data-pv-text="type"] {
+  position: relative;
+}
+
+[data-pv-text="type"].is-armed:not(.is-done) .pv-ch {
+  opacity: 0;
+}
+
+.pv-caret,
+.pv-trail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.pv-caret {
+  width: 0.14em;
+  border-radius: 0.07em;
+}
+
+.pv-trail {
+  border-radius: 0.06em;
+}
+
+/* --- 離れていた文字が寄って一行になる（PV の最後の場面） --- */
+[data-pv-text="converge"].is-armed .pv-ch {
+  opacity: 0;
+  filter: blur(0.08em);
+  transform: translateX(var(--dx, 0));
+}
+
+[data-pv-text="converge"].is-armed.is-in .pv-ch {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition:
+    transform 1.3s cubic-bezier(0.2, 0, 0.05, 1),
+    opacity 0.55s linear var(--d, 0ms),
+    filter 0.55s linear var(--d, 0ms);
+}
+
+/* --- 強調語：4 色をめぐってから、その語の色に落ち着く ---
+   PV では文字ごとに色相がずれていて、波のように流れる（cyc / CYC） */
+.pv-acc {
+  color: color-mix(in srgb, var(--pv-cy) calc(100% - var(--pv-st) * 100%), var(--acc, #4786E8));
+  animation: pv-cy 2.667s linear infinite;
+  animation-delay: var(--cd, 0s);
+}
+
+.is-in .pv-acc:not(.pv-acc--loop) {
+  --pv-st: 1;
+  transition: --pv-st 0.6s linear 0.7s;
+}
+
+.is-settled .pv-acc:not(.pv-acc--loop) {
+  animation: none;
+}
+
+@keyframes pv-cy {
+  0%   { --pv-cy: #4786E8; }
+  25%  { --pv-cy: #E8756A; }
+  50%  { --pv-cy: #F8933B; }
+  75%  { --pv-cy: #4A9B82; }
+  100% { --pv-cy: #4786E8; }
+}
+
+/* --- アイコンが集まる（PV の B）。位置と大きさは js/pv.js が毎フレーム描く --- */
+/* 板は文字の後ろを通って強調語に吸い込まれる（文字の上を横切らない） */
+.pv-gather-host {
+  position: relative;
+  isolation: isolate;
+}
+
+.pv-gather {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* PV の .tile：白い角丸の板に、その機能の色のアイコン */
+.pv-tile2 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--ts, 48px);
+  height: var(--ts, 48px);
+  border-radius: calc(var(--ts, 48px) * 0.25);
+  background: #fff;
+  box-shadow: 0 calc(var(--ts, 48px) * 0.115) calc(var(--ts, 48px) * 0.35) #0f35411f;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* PV のアイコンは Material Symbols の塗り（FILL 1） */
+.pv-tile2 .ms {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: calc(var(--ts, 48px) * 0.52);
+  line-height: 1;
+  letter-spacing: normal;
+  white-space: nowrap;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 48;
+}
+
+/* ===========================================================
+   03. ヒーローの登場
+   PV の冒頭（アイコンが置かれ、ロゴが左からぬぐわれて出る）と、
+   PV の最後（ヒーローの絵が 1.12 倍から引いて現れ、ゆっくり寄っていく）。
+   読み込み直後に流し、ヒーローから離れて戻ってきたときにもう一度流す
+   （js/pv.js が画面外で .is-rewind を付けて最初のコマで待たせる）。
+   JS が無くても読み込み時の 1 回は CSS だけで動く。
+   =========================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* 背景：端末が乗っている階段の線を中心に拡大するので、端末は浮かない */
+  .hero__bg img {
+    transform-origin: 50% calc(100% - var(--step-offset));
+    animation: pv-hero-bg 5.6s linear both;
+  }
+
+  .hero__title-icon {
+    animation: pv-pop-in 0.72s var(--pv-sp-pop) 0.12s backwards;
+  }
+
+  /* ロゴ：マスクの端がぼけたまま左から右へ抜け、ぼけも晴れる */
+  .hero__title-word {
+    --pv-w: 1;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--pv-w) * 130% - 30%), transparent calc(var(--pv-w) * 130%));
+    mask-image: linear-gradient(90deg, #000 calc(var(--pv-w) * 130% - 30%), transparent calc(var(--pv-w) * 130%));
+    filter: blur(calc((1 - var(--pv-w)) * 12px));
+    animation: pv-wipe 0.85s var(--pv-out) 0.32s backwards;
+  }
+
+  .hero__download {
+    animation: pv-rise 0.8s var(--pv-out) 1.35s backwards;
+  }
+
+  /* 端末：画像と画面のカードを一緒にせり上げるため、箱ごと動かす。
+     箱は transform で中央寄せしているので、translate / scale を個別に使う */
+  .hero__phone {
+    animation: pv-phone-in 1.15s var(--pv-e1) 0.15s backwards;
+  }
+
+  /* 分割前に一瞬だけ全文が見えないよう、JS があるときは文字ごと隠しておく。
+     JS が動かなかった場合も 2.4 秒後には必ず出す */
+  .pv-js .hero__tagline:not(.is-armed) {
+    animation: pv-fade-in 0.6s ease 2.4s both;
+  }
+
+  /* 巻き戻し：アニメーションを外し、各アニメーションの最初のコマで止めておく。
+     .is-rewind を外すと animation が付き直り、頭から流れる */
+  .hero.is-rewind .hero__bg img,
+  .hero.is-rewind .hero__title-icon,
+  .hero.is-rewind .hero__title-word,
+  .hero.is-rewind .hero__download,
+  .hero.is-rewind .hero__phone {
+    animation: none;
+  }
+
+  .hero.is-rewind .hero__bg img { transform: scale(1.12); }
+  .hero.is-rewind .hero__title-icon,
+  .hero.is-rewind .hero__download,
+  .hero.is-rewind .hero__phone { opacity: 0; }
+  .hero.is-rewind .hero__title-word { --pv-w: 0; }
+}
+
+/* PV：h = seg(t, 59.5, 60.9, IO) で 1.12 → 1、続けて 4.2 秒かけて 1 → 1.028（smoothstep） */
+@keyframes pv-hero-bg {
+  0%   { transform: scale(1.12); animation-timing-function: cubic-bezier(0.6, 0, 0.12, 1); }
+  25%  { transform: scale(1);    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  100% { transform: scale(1.028); }
+}
+
+@keyframes pv-pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes pv-wipe {
+  from { --pv-w: 0; }
+  to   { --pv-w: 1; }
+}
+
+@keyframes pv-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes pv-phone-in {
+  from { opacity: 0; translate: 0 5%; scale: 0.97; }
+  40%  { opacity: 1; }
+  to   { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes pv-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* -----------------------------------------------------------
+   03-b ヒーローのスクリーンセーバー
+   背景・光・端末を 1 台の「カメラ」（.hero__scene）に載せ、ずっと少しずつ動かす。
+   ロゴ・キャッチ・ダウンロードはカメラの外にあり、動かない。
+   - 揺れ：PV の place() と同じ式（x = sin(.3t + 1)、y = sin(.36t)）。
+     2 つの周期が揃う 104.7 秒で一周するので、繰り返しに気づきにくい
+   - 寄り引き：1.02 ⇄ 1.05 倍を 27 秒で。揺れても縁が見えない倍率
+   - 光：壁の上を 2 つの柔らかい日だまりが漂う（PV の色だまりと同じ動き方）
+   - 端末の画面：スクールバスのカードが 1 秒ずつ数える（js/pv-features.js）
+   ----------------------------------------------------------- */
+.hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+
+.hero__light span {
+  position: absolute;
+  width: 72vmax;
+  height: 72vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 248, 232, 0.8), rgba(255, 248, 232, 0));
+  will-change: transform, translate;
+}
+
+.hero__light span:first-child {
+  left: -26vmax;
+  top: -34vmax;
+}
+
+.hero__light span:last-child {
+  left: 38vw;
+  top: -10vmax;
+  width: 56vmax;
+  height: 56vmax;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0));
+}
+
+/* 画面のカードの置き場所：hero-phone.webp（661×1400）の画面は (25.5, 22.5) から
+   609×1324px。402pt 幅の画面なので 1pt = 1.515px。--s は「1pt が何 px か」 */
+.hero__phone {
+  container-type: inline-size;
+}
+
+.hero__live {
+  position: absolute;
+  left: calc(25.5 / 661 * 100%);
+  top: calc(22.5 / 1400 * 100%);
+  width: calc(609 / 661 * 100%);
+  height: calc(1324 / 1400 * 100%);
+  --s: calc(100cqw * 609 / 661 / 402);
+}
+
+/* スクリーンショットのアプリはカード見出しのアイコンが線（学食も同じ）なので、それに合わせる */
+.hero__live .pv-ttl .ms {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__scene {
+    animation:
+      pv-cam-pan 104.72s linear infinite,
+      pv-cam-zoom 13.5s ease-in-out infinite alternate;
+    will-change: translate, scale;
+  }
+
+  .hero__light span:first-child {
+    animation: pv-sun-x 16s ease-in-out infinite alternate, pv-sun-y 13s ease-in-out infinite alternate;
+  }
+
+  .hero__light span:last-child {
+    animation: pv-sun-x 19s ease-in-out -7s infinite alternate-reverse, pv-sun-y 15s ease-in-out -4s infinite alternate-reverse;
+  }
+}
+
+/* ヒーローが画面の外にある間（.is-rewind）は止めておき、戻ったら続きから動かす */
+.hero.is-rewind .hero__scene,
+.hero.is-rewind .hero__light span {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__light { display: none; }
+}
+
+@keyframes pv-cam-pan {
+  0.00% { translate: 0.505% 0.000%; }
+  1.19% { translate: 0.588% 0.304%; }
+  2.38% { translate: 0.591% 0.547%; }
+  3.57% { translate: 0.511% 0.682%; }
+  4.76% { translate: 0.361% 0.682%; }
+  5.95% { translate: 0.161% 0.547%; }
+  7.14% { translate: -0.061% 0.304%; }
+  8.33% { translate: -0.275% 0.000%; }
+  9.52% { translate: -0.451% -0.304%; }
+  10.71% { translate: -0.564% -0.547%; }
+  11.90% { translate: -0.600% -0.682%; }
+  13.10% { translate: -0.552% -0.682%; }
+  14.29% { translate: -0.428% -0.547%; }
+  15.48% { translate: -0.245% -0.304%; }
+  16.67% { translate: -0.028% -0.000%; }
+  17.86% { translate: 0.193% 0.304%; }
+  19.05% { translate: 0.387% 0.547%; }
+  20.24% { translate: 0.528% 0.682%; }
+  21.43% { translate: 0.596% 0.682%; }
+  22.62% { translate: 0.581% 0.547%; }
+  23.81% { translate: 0.486% 0.304%; }
+  25.00% { translate: 0.324% 0.000%; }
+  26.19% { translate: 0.117% -0.304%; }
+  27.38% { translate: -0.106% -0.547%; }
+  28.57% { translate: -0.314% -0.682%; }
+  29.76% { translate: -0.479% -0.682%; }
+  30.95% { translate: -0.578% -0.547%; }
+  32.14% { translate: -0.597% -0.304%; }
+  33.33% { translate: -0.533% -0.000%; }
+  34.52% { translate: -0.396% 0.304%; }
+  35.71% { translate: -0.204% 0.547%; }
+  36.90% { translate: 0.017% 0.682%; }
+  38.10% { translate: 0.235% 0.682%; }
+  39.29% { translate: 0.420% 0.547%; }
+  40.48% { translate: 0.548% 0.304%; }
+  41.67% { translate: 0.599% 0.000%; }
+  42.86% { translate: 0.568% -0.304%; }
+  44.05% { translate: 0.459% -0.547%; }
+  45.24% { translate: 0.286% -0.682%; }
+  46.43% { translate: 0.073% -0.682%; }
+  47.62% { translate: -0.150% -0.547%; }
+  48.81% { translate: -0.352% -0.304%; }
+  50.00% { translate: -0.505% -0.000%; }
+  51.19% { translate: -0.588% 0.304%; }
+  52.38% { translate: -0.591% 0.547%; }
+  53.57% { translate: -0.511% 0.682%; }
+  54.76% { translate: -0.361% 0.682%; }
+  55.95% { translate: -0.161% 0.547%; }
+  57.14% { translate: 0.061% 0.304%; }
+  58.33% { translate: 0.275% 0.000%; }
+  59.52% { translate: 0.451% -0.304%; }
+  60.71% { translate: 0.564% -0.547%; }
+  61.90% { translate: 0.600% -0.682%; }
+  63.10% { translate: 0.552% -0.682%; }
+  64.29% { translate: 0.428% -0.547%; }
+  65.48% { translate: 0.245% -0.304%; }
+  66.67% { translate: 0.028% -0.000%; }
+  67.86% { translate: -0.193% 0.304%; }
+  69.05% { translate: -0.387% 0.547%; }
+  70.24% { translate: -0.528% 0.682%; }
+  71.43% { translate: -0.596% 0.682%; }
+  72.62% { translate: -0.581% 0.547%; }
+  73.81% { translate: -0.486% 0.304%; }
+  75.00% { translate: -0.324% 0.000%; }
+  76.19% { translate: -0.117% -0.304%; }
+  77.38% { translate: 0.106% -0.547%; }
+  78.57% { translate: 0.314% -0.682%; }
+  79.76% { translate: 0.479% -0.682%; }
+  80.95% { translate: 0.578% -0.547%; }
+  82.14% { translate: 0.597% -0.304%; }
+  83.33% { translate: 0.533% -0.000%; }
+  84.52% { translate: 0.396% 0.304%; }
+  85.71% { translate: 0.204% 0.547%; }
+  86.90% { translate: -0.017% 0.682%; }
+  88.10% { translate: -0.235% 0.682%; }
+  89.29% { translate: -0.420% 0.547%; }
+  90.48% { translate: -0.548% 0.304%; }
+  91.67% { translate: -0.599% -0.000%; }
+  92.86% { translate: -0.568% -0.304%; }
+  94.05% { translate: -0.459% -0.547%; }
+  95.24% { translate: -0.286% -0.682%; }
+  96.43% { translate: -0.073% -0.682%; }
+  97.62% { translate: 0.150% -0.547%; }
+  98.81% { translate: 0.352% -0.304%; }
+  100.00% { translate: 0.505% -0.000%; }
+}
+
+@keyframes pv-cam-zoom {
+  from { scale: 1.02; }
+  to   { scale: 1.05; }
+}
+
+/* PV の amb：left = 260·sin(.31t)、top = 190·cos(.37t)（1920×1080 に対して）を vw / vh に */
+@keyframes pv-sun-x {
+  from { translate: -13.5vw 0; }
+  to   { translate: 13.5vw 0; }
+}
+
+@keyframes pv-sun-y {
+  from { transform: translateY(-17vh); }
+  to   { transform: translateY(17vh); }
+}
+
+/* ===========================================================
+   04. 背景の色だまり / セクションを抜けるときの動き
+   =========================================================== */
+/* PV の amb：大きな 2 つのぼかした円が、場面の色でゆっくり漂う。
+   色は js/pv.js が今いるセクションに合わせて --amb に入れる */
+.pv-amb {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  transition: --amb 1.4s var(--pv-io), opacity 1s ease;
+  opacity: var(--amb-o, 0);
+}
+
+.pv-amb span {
+  position: absolute;
+  width: 78vw;
+  height: 82vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--amb) 20%, transparent), transparent);
+  will-change: transform;
+}
+
+.pv-amb span:first-child {
+  left: -22vw;
+  top: -26vh;
+  animation: pv-drift-a 21s ease-in-out infinite alternate;
+}
+
+.pv-amb span:last-child {
+  right: -20vw;
+  bottom: -24vh;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--amb) 15%, transparent), transparent);
+  animation: pv-drift-b 17s ease-in-out infinite alternate;
+}
+
+@keyframes pv-drift-a {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(14vw, 18vh); }
+}
+
+@keyframes pv-drift-b {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(-12vw, -16vh); }
+}
+
+/* セクションを抜けるとき（--exit：0 → 1）。PV の文字の退場と同じく、
+   見出しはぼけながら少し大きくなって消え、中身は一足先に上へ抜ける。
+   transform ではなく translate / scale を使い、出現アニメと干渉させない。
+   抜けている最中（.is-exiting）だけ効かせ、ふだんの文字には filter を掛けない */
+@media (prefers-reduced-motion: no-preference) {
+  .is-exiting .section-head:not(.section-head--ghost) > *,
+  .hero.is-exiting .hero__inner,
+  .hero.is-exiting .hero__download {
+    translate: 0 calc(var(--exit, 0) * -26px);
+    scale: calc(1 + var(--exit, 0) * 0.05);
+    opacity: calc(1 - var(--exit, 0) * 1.5);
+    filter: blur(calc(var(--exit, 0) * 9px));
+  }
+
+  .is-exiting > .container > .about__grid,
+  .is-exiting > .container > .compare,
+  .is-exiting > .container > .natives,
+  .is-exiting > .cta__inner {
+    translate: 0 calc(var(--exit, 0) * -7vh);
+  }
+}
+
+/* 今いるセクションをナビに示す（色はそのセクションの色） */
+.global-nav__link.is-current::after {
+  transform: scaleX(1);
+  transform-origin: left;
+  background: var(--nav-c, var(--c-accent));
+}
+
+/* ===========================================================
+   05. カードのホバー：ポインタに合わせて少し傾き、光が乗る
+   =========================================================== */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .feature-card {
+    transform: perspective(1100px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(var(--lift, 0px));
+    transition: transform 0.6s var(--pv-out), box-shadow var(--t-base);
+  }
+
+  .feature-card:hover {
+    --lift: -4px;
+    transform: perspective(1100px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(var(--lift, 0px));
+  }
+
+  .feature-card.is-tilting {
+    transition: transform 0.15s linear, box-shadow var(--t-base);
+  }
+
+  .feature-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 48%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .feature-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ===========================================================
+   06. ネイティブ機能カードの小さな PV
+   -----------------------------------------------------------
+   06-a 共通
+   枠（.native-visual）の中に、横 340 × 縦 190 の「場面」を置く。
+   1 単位（--u）は、枠に「中央の幅 260」と「高さ 190」が収まる大きさ。
+   幅に余裕のある PC では左右 340 まで見え、狭いスマホでは中央 260 が
+   必ず入る。PV の 1920×1080 に対する px 指定は、この単位に置き換えた。
+   =========================================================== */
+.pv-stage {
+  container-type: size;
+}
+
+/* PV の部品を置く箱に共通の地。.pv-ui は場面の外（ヒーローの端末の画面）で使う */
+.pv-frame,
+.pv-ui {
+  --surf: #fff;
+  --line: #E8EAED;
+  --muted: #6b7280;
+  --light: #9ca3af;
+  font-family: var(--font-mix);
+  color: var(--main);
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pv-frame {
+  --u: min(100cqw / 260, 100cqh / 190);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(340 * var(--u));
+  height: calc(190 * var(--u));
+  transform: translate(-50%, -50%);
+}
+
+.pv-frame .a,
+.pv-ui .a {
+  position: absolute;
+}
+
+.pv-frame .ms,
+.pv-ui .ms {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  white-space: nowrap;
+  direction: ltr;
+  display: inline-block;
+  flex: none;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* 場面の色だまり（PV の amb を枠の中に小さく） */
+.pv-amb2 {
+  left: 50%;
+  top: 50%;
+  width: calc(330 * var(--u));
+  height: calc(250 * var(--u));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ac, #4786E8) 22%, transparent), transparent);
+}
+
+/* PV の .glow：アクセント色をにじませた影 */
+.pv-glow {
+  box-shadow:
+    0 calc(5 * var(--s)) calc(34 * var(--s)) color-mix(in srgb, var(--c) 24%, transparent),
+    0 calc(3 * var(--s)) calc(10 * var(--s)) #0000000d;
+}
+
+/* タップの指（PV の dot） */
+.pv-dot {
+  left: 0;
+  top: 0;
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  border-radius: 50%;
+  background: #0f354126;
+  border: calc(0.9 * var(--u)) solid #ffffffd0;
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) #0f354133;
+  opacity: 0;
+}
+
+/* JS が位置を決める部品は、原点を左上に置いておく */
+.pv-placed {
+  left: 0;
+  top: 0;
+}
+
+/* -----------------------------------------------------------
+   06-b スクールバスのカード（PV の bus()）
+   --s は「アプリの 1pt が何単位か」。置く場所ごとに決める
+   ----------------------------------------------------------- */
+.pv-cardsz {
+  width: calc(370.6 * var(--s));
+  height: calc(321.3 * var(--s));
+  border-radius: calc(20 * var(--s));
+}
+
+.pv-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  isolation: isolate;
+  width: calc(370.6 * var(--s));
+  height: calc(321.3 * var(--s));
+  background: var(--surf);
+  border-radius: calc(20 * var(--s));
+  overflow: hidden;
+  /* 角丸の外へ中身が出ないよう、overflow に加えて clip-path でも切る
+     （Safari は変形中の子要素を overflow の角丸で切らないことがある） */
+  clip-path: inset(0 round calc(20 * var(--s)));
+}
+
+.pv-card::after,
+.pv-bd::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: calc(1.6 * var(--s));
+  background: linear-gradient(to bottom left,
+      color-mix(in srgb, var(--c) 70%, transparent),
+      color-mix(in srgb, var(--c) 6%, transparent) 50%,
+      color-mix(in srgb, var(--c) 65%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.pv-ttl {
+  position: absolute;
+  left: calc(14 * var(--s));
+  top: calc(14 * var(--s));
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--s));
+  font-weight: 700;
+  font-size: calc(11 * var(--s));
+  color: var(--light);
+  white-space: nowrap;
+}
+
+.pv-ttl .ms {
+  font-size: calc(14 * var(--s));
+}
+
+.pv-tabs {
+  position: absolute;
+  top: calc(39.5 * var(--s));
+  left: 0;
+  right: 0;
+  height: calc(50 * var(--s));
+  border-top: calc(2 * var(--s)) solid var(--line);
+}
+
+.pv-tabs b {
+  position: absolute;
+  width: 50%;
+  text-align: center;
+  top: calc(16.5 * var(--s));
+  font-size: calc(15 * var(--s));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pv-ind {
+  position: absolute;
+  left: 0;
+  width: 50%;
+  height: calc(50 * var(--s));
+  top: calc(-2 * var(--s));
+  border-top: calc(2 * var(--s)) solid var(--c);
+  background: linear-gradient(color-mix(in srgb, var(--c) 10%, transparent), color-mix(in srgb, var(--c) 3%, transparent) 50%, transparent);
+}
+
+.pv-ill {
+  position: absolute;
+  left: calc(-24 * var(--s));
+  width: calc(190 * var(--s));
+  height: calc(155 * var(--s));
+  top: calc(93 * var(--s));
+  background: color-mix(in srgb, var(--c) var(--ia, 10%), var(--surf));
+  -webkit-mask: url('../img/app/bus-illust.svg') center / contain no-repeat;
+  mask: url('../img/app/bus-illust.svg') center / contain no-repeat;
+}
+
+.pv-ill.i2 {
+  left: calc(400 * var(--s));
+  transform: scaleX(-1);
+}
+
+.pv-pg {
+  position: absolute;
+  inset: 0;
+}
+
+.pv-pg.p2 {
+  transform: translateX(100%);
+}
+
+.pv-un {
+  position: absolute;
+  top: calc(103 * var(--s));
+  width: 100%;
+  text-align: center;
+  font-weight: 700;
+  font-size: calc(13 * var(--s));
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pv-num {
+  position: absolute;
+  top: calc(124 * var(--s));
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: calc(4 * var(--s));
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: calc(56 * var(--s));
+  color: var(--c);
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-num small {
+  font-family: var(--font-mix);
+  font-size: calc(17 * var(--s));
+  color: var(--muted);
+}
+
+.pv-num em {
+  font-style: normal;
+  font-size: calc(36 * var(--s));
+}
+
+.pv-chips {
+  position: absolute;
+  left: calc(14 * var(--s));
+  top: calc(216 * var(--s));
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--s));
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: calc(17 * var(--s));
+  white-space: nowrap;
+}
+
+.pv-chips > span:first-child {
+  width: calc(41 * var(--s));
+}
+
+.pv-chip {
+  width: calc(41 * var(--s));
+  height: calc(35 * var(--s));
+  display: grid;
+  place-items: center;
+  border-radius: calc(8 * var(--s));
+  border: calc(1 * var(--s)) solid var(--line);
+  background: var(--surf);
+  font-size: calc(17 * var(--s));
+  font-weight: 500;
+  color: var(--muted);
+  flex: none;
+}
+
+.pv-chip.p { color: var(--light); }
+
+.pv-chip.n {
+  border: calc(1.5 * var(--s)) solid var(--c);
+  color: var(--c);
+  font-weight: 700;
+}
+
+.pv-btn {
+  position: absolute;
+  left: calc(14 * var(--s));
+  right: calc(14 * var(--s));
+  bottom: calc(10 * var(--s));
+  height: calc(51 * var(--s));
+  border-radius: calc(20 * var(--s));
+  background: color-mix(in srgb, var(--c) var(--ba, 8%), var(--surf));
+  color: var(--c);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: calc(15 * var(--s));
+  white-space: nowrap;
+}
+
+/* ダークモード（PV の .dk） */
+.pv-dk {
+  --surf: #1C1C1E;
+  --line: #38383A;
+  --muted: #8E8E93;
+  --light: #636366;
+  --ia: 16%;
+  --ba: 8%;
+  color: #EBEBF0;
+}
+
+/* -----------------------------------------------------------
+   06-c 各場面の部品
+   ----------------------------------------------------------- */
+/* 1. オフライン：コントロールセンターのボタン */
+.pv-cc {
+  left: calc(40 * var(--u));
+  top: calc(43 * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(104 * var(--u));
+  border-radius: calc(22 * var(--u));
+  background: #fff;
+  box-shadow: 0 calc(7 * var(--u)) calc(22 * var(--u)) #0f35411f;
+}
+
+.pv-tog {
+  position: absolute;
+  left: calc(12 * var(--u));
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #EEF0F2;
+}
+
+.pv-tog.b1 { top: calc(10 * var(--u)); }
+.pv-tog.b2 { top: calc(54 * var(--u)); }
+
+.pv-tog .ms {
+  grid-area: 1 / 1;
+  font-size: calc(21 * var(--u));
+}
+
+.pv-badge {
+  left: 0;
+  top: 0;
+  height: calc(19 * var(--u));
+  padding: 0 calc(8 * var(--u)) 0 calc(6 * var(--u));
+  border-radius: calc(10 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  background: #FFF4EA;
+  border: calc(0.8 * var(--u)) solid color-mix(in srgb, var(--food) 45%, transparent);
+  color: var(--food-d);
+  font-weight: 700;
+  font-size: calc(9 * var(--u));
+  white-space: nowrap;
+  box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) color-mix(in srgb, var(--food) 28%, transparent);
+}
+
+.pv-badge .ms {
+  font-size: calc(11.5 * var(--u));
+}
+
+/* 2. 通知：通知設定のシート（PV の sh） */
+.pv-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(340 * var(--s));
+  height: calc(354 * var(--s));
+  background: #fff;
+  border-radius: calc(14 * var(--s));
+  box-shadow: 0 calc(8 * var(--s)) calc(34 * var(--s)) #4786e833;
+  overflow: hidden;
+  clip-path: inset(0 round calc(14 * var(--s)));
+}
+
+.pv-sheet .o {
+  left: 0;
+  right: 0;
+  height: calc(48 * var(--s));
+  border-top: calc(1 * var(--s)) solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 calc(16 * var(--s));
+  font-size: calc(15 * var(--s));
+}
+
+/* ロック画面（PV の lbg / lock）。背景はヒーローと同じ写真を暗くして使う */
+.pv-lock {
+  left: calc(22 * var(--u));
+  top: calc(6 * var(--u));
+  width: calc(296 * var(--u));
+  height: calc(178 * var(--u));
+  border-radius: calc(22 * var(--u));
+  overflow: hidden;
+  clip-path: inset(0 round calc(22 * var(--u)));
+  color: #fff;
+  text-align: center;
+  font-family: -apple-system, 'SF Pro Display', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  box-shadow: 0 calc(6 * var(--u)) calc(22 * var(--u)) #0f354133;
+  opacity: 0;
+}
+
+.pv-lock__bg,
+.pv-gls .im {
+  background: url('../img/hero-bg-1280.webp') center / cover no-repeat;
+}
+
+.pv-lock__bg {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.44) saturate(0.95);
+}
+
+.pv-lock__day {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(15 * var(--u));
+  font-size: calc(9 * var(--u));
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.pv-lock__clk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(26 * var(--u));
+  font-size: calc(38 * var(--u));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  background: linear-gradient(#ffffffee, #ffffffb0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* iOS 27 のガラス（PV の .gls）：背景を写し込んでぼかし、縁だけ像をずらして屈折を出す */
+.pv-gls {
+  position: absolute;
+  left: calc(28 * var(--u));
+  top: 0;
+  width: calc(240 * var(--u));
+  height: calc(44 * var(--u));
+  border-radius: calc(15 * var(--u));
+  overflow: hidden;
+  clip-path: inset(0 round calc(15 * var(--u)));
+  color: #fff;
+  isolation: isolate;
+  box-shadow: 0 calc(5 * var(--u)) calc(14 * var(--u)) #0000003d, 0 calc(0.6 * var(--u)) calc(2 * var(--u)) #00000026;
+  opacity: 0;
+}
+
+.pv-gls > div {
+  position: absolute;
+}
+
+.pv-gls .im {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(296 * var(--u));
+  height: calc(178 * var(--u));
+  transform-origin: 0 0;
+}
+
+.pv-gls .g1 {
+  inset: calc(-6 * var(--u));
+  overflow: hidden;
+  filter: blur(calc(4 * var(--u))) brightness(0.58) saturate(1.15);
+}
+
+.pv-gls .g2 {
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  filter: blur(calc(0.7 * var(--u))) brightness(0.6) saturate(1.15);
+  opacity: 0.62;
+  padding: calc(2.4 * var(--u));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.pv-gls .g3 {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #ffffff2b, #ffffff10 45%, #ffffff1f);
+  box-shadow: inset 0 0 calc(6 * var(--u)) #ffffff1c, inset 0 calc(-3 * var(--u)) calc(7 * var(--u)) #ffffff0f;
+}
+
+.pv-gls .g4 {
+  inset: 0;
+  border-radius: inherit;
+  padding: calc(0.55 * var(--u));
+  background: linear-gradient(150deg, #ffffffd9, #ffffff40 28%, #ffffff26 62%, #ffffffa6);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.pv-gls .gt {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: 0 calc(11 * var(--u)) 0 calc(9 * var(--u));
+  font-size: calc(8.4 * var(--u));
+  line-height: 1.42;
+  text-align: left;
+  text-shadow: 0 calc(0.3 * var(--u)) calc(1.8 * var(--u)) #0003;
+  white-space: nowrap;
+}
+
+.pv-gls .gt img {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  border-radius: calc(6.2 * var(--u));
+  flex: none;
+}
+
+.pv-gls .gt div {
+  flex: 1;
+  min-width: 0;
+}
+
+.pv-gls .gt b,
+.pv-gls .gt span {
+  display: block;
+}
+
+.pv-gls .gt b {
+  font-size: calc(9 * var(--u));
+}
+
+.pv-gls .gt span {
+  opacity: 0.9;
+}
+
+.pv-gls .gt em {
+  font-style: normal;
+  font-size: calc(7 * var(--u));
+  opacity: 0.7;
+  align-self: flex-start;
+  margin-top: calc(9 * var(--u));
+}
+
+/* 3. ウィジェット（PV の .wid / .wb） */
+.pv-scr {
+  left: 0;
+  top: 0;
+  width: calc(908 * var(--s));
+  height: calc(400 * var(--s));
+}
+
+.pv-wid {
+  position: absolute;
+  border-radius: calc(24 * var(--s));
+  background: #FAFAFA;
+  overflow: hidden;
+  clip-path: inset(0 round calc(24 * var(--s)));
+  box-shadow: 0 calc(6 * var(--s)) calc(24 * var(--s)) #00000024;
+}
+
+.pv-wshadow {
+  position: absolute;
+  border-radius: calc(24 * var(--s));
+  box-shadow: 0 calc(6 * var(--s)) calc(24 * var(--s)) #00000024;
+}
+
+.pv-wb {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  color: var(--c);
+  text-align: center;
+  font-weight: 700;
+}
+
+.pv-wb .d {
+  font-family: var(--font-en);
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-wl {
+  text-align: center;
+  white-space: nowrap;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: calc(17 * var(--s));
+}
+
+.pv-wl span {
+  font-weight: 500;
+  font-size: calc(14 * var(--s));
+  color: #5b6870;
+  margin-left: calc(9 * var(--s));
+}
+
+/* 4. ダークモード：端末（PV の home） */
+.pv-phone {
+  left: 0;
+  top: 0;
+  width: calc(402 * var(--s));
+  height: calc(874 * var(--s));
+}
+
+.pv-phone__glow,
+.pv-phone__scr {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(55 * var(--s));
+}
+
+.pv-phone__glow {
+  box-shadow: 0 calc(24 * var(--s)) calc(120 * var(--s)) var(--g, #F8933B55);
+}
+
+.pv-phone__scr {
+  overflow: hidden;
+  clip-path: inset(0 round calc(55 * var(--s)));
+  background: #fafafa;
+}
+
+.pv-phone__bezel {
+  position: absolute;
+  inset: calc(-11 * var(--s));
+  border-radius: calc(66 * var(--s));
+  background: linear-gradient(145deg, #a7adb4, #6f757c 40%, #9aa0a7 70%, #5d6268);
+  box-shadow: inset 0 0 0 calc(2 * var(--s)) #ffffff40;
+}
+
+.pv-phone__bezel::after {
+  content: '';
+  position: absolute;
+  inset: calc(2.5 * var(--s));
+  border-radius: calc(63.5 * var(--s));
+  background: #111214;
+}
+
+.pv-hl {
+  position: absolute;
+  inset: 0;
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+
+.pv-isl {
+  left: calc(138.5 * var(--s));
+  top: calc(12 * var(--s));
+  width: calc(125 * var(--s));
+  height: calc(36.7 * var(--s));
+  border-radius: calc(18.4 * var(--s));
+  background: #000;
+}
+
+/* 左上のラベル（PV の .lab）を、枠の中に小さく */
+.pv-lab {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  font-weight: 700;
+  font-size: calc(10.5 * var(--u));
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.pv-lab .ms {
+  font-size: calc(15 * var(--u));
+  color: var(--k);
+}
+
+/* 5. 位置情報 */
+.pv-tile {
+  border-radius: calc(12 * var(--u));
+  background: #fff;
+  box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) #0f35411f;
+  display: grid;
+  place-items: center;
+}
+
+.pv-tile .ms {
+  font-size: calc(21 * var(--u));
+}
+
+.pv-ping {
+  border-radius: 50%;
+  border: calc(1.4 * var(--u)) solid currentColor;
+  opacity: 0;
+}
+
+.pv-loc-cap {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pv-loc-cap small {
+  font-size: calc(7.5 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: calc(3 * var(--u));
+}
+
+.pv-loc-cap b {
+  grid-area: 2 / 1;
+  font-size: calc(10.5 * var(--u));
+  color: var(--navy);
+}
+
+.pv-sign {
+  border-radius: calc(8 * var(--u));
+  overflow: hidden;
+  clip-path: inset(0 round calc(8 * var(--u)));
+  background: #17252c;
+  box-shadow: 0 calc(5 * var(--u)) calc(14 * var(--u)) #0f354133;
+  font-weight: 700;
+  font-size: calc(14 * var(--u));
+}
+
+.pv-sign .rl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+
+.pv-sign .rl div {
+  height: calc(32 * var(--u));
+  line-height: calc(32 * var(--u));
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 6. AI 画像認識：時間割の写真（PV の ph）と、読み取った時間割（PV の tt） */
+.pv-photo {
+  left: 0;
+  top: 0;
+  width: calc(1060 * var(--q));
+  height: calc(800 * var(--q));
+}
+
+.pv-photo .ag {
+  left: calc(-10 * var(--q));
+  top: calc(-10 * var(--q));
+  width: calc(1080 * var(--q));
+  height: calc(820 * var(--q));
+  border-radius: calc(34 * var(--q));
+  filter: blur(calc(26 * var(--q)));
+}
+
+.pv-paper {
+  inset: 0;
+  background: #fff;
+  border-radius: calc(22 * var(--q));
+  box-shadow: 0 calc(26 * var(--q)) calc(90 * var(--q)) #0f354126;
+  overflow: hidden;
+  clip-path: inset(0 round calc(22 * var(--q)));
+  font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: #111;
+}
+
+.pv-paper .r {
+  padding: calc(11 * var(--q)) calc(8 * var(--q));
+  font-size: calc(19 * var(--q));
+  line-height: 1.36;
+  overflow: hidden;
+}
+
+.pv-paper .r b {
+  display: block;
+  font-size: calc(20 * var(--q));
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+.pv-tt {
+  left: 0;
+  top: 0;
+  width: calc(370 * var(--s));
+  height: calc(316 * var(--s));
+  border-radius: calc(20 * var(--s));
+  background: #fff;
+  overflow: hidden;
+}
+
+.pv-tcell {
+  position: absolute;
+  border-radius: calc(5 * var(--s));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: calc(8.8 * var(--s));
+  padding: calc(4 * var(--s)) calc(2 * var(--s));
+  text-align: center;
+  line-height: 1.3;
+  color: #1e1e1a;
+}
+
+.pv-tcell small {
+  font-size: calc(8.5 * var(--s));
+  font-weight: 500;
+}
+
+.pv-bracket {
+  left: 0;
+  top: 0;
+  width: calc(13 * var(--u));
+  height: calc(13 * var(--u));
+  border: calc(2.6 * var(--u)) solid var(--edu-d);
+  opacity: 0;
+}
+
+/* 「動きを減らす」設定：場面は止めて 1 枚の絵として見せる（JS が代表の瞬間に置く） */
+@media (prefers-reduced-motion: reduce) {
+  .pv-amb span { animation: none; }
+}

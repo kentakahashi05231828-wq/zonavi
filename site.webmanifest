@@ -1,0 +1,16 @@
+{
+  "name": "ZONAVI",
+  "short_name": "ZONAVI",
+  "description": "東京造形大学の利用者に向けた、学生生活で知りたい情報をひとつにまとめたポータルアプリ。",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FCFAFA",
+  "theme_color": "#0F3541",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

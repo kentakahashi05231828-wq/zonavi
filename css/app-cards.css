@@ -1,0 +1,940 @@
+/* ===========================================================
+   app-cards.css — 「ZONAVIとは」のカードに置くアプリ画面
+   -----------------------------------------------------------
+   以前は画面収録の mp4 を置いていたが、画質が粗く、収録時の
+   カードの白地と枠が四角く写り込んでいた。そこでアプリ本体の
+   SwiftUI（HomeView.swift の BusSection / CafeteriaSection、
+   ScheduleView.swift の ScheduleCard / WeeklyGrid）を読み、同じ寸法・
+   色・書体で HTML/CSS に組み直している。
+
+   ・寸法はアプリの pt をそのまま使う。カードの幅 370pt
+     （iPhone 17 の画面幅 402pt − 左右の余白 16pt × 2）を 100cqw に当てた
+     --pt を単位にして、枠の大きさに合わせて全体を等倍で伸縮させる
+   ・色は DesignSystem.swift の DS.Color と同じ値
+   ・バネの動きは SwiftUI の spring(response:dampingFraction:) を
+     linear() に換算した値（換算できないブラウザでは近いベジェ）
+   ・枠の縦横比は差し替え前の動画と同じ（720×622 / 720×626 / 720×1076）。
+     ページのレイアウトは 1px も動かない
+   =========================================================== */
+
+@property --zc-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4786E8;
+}
+
+:root {
+  /* DS.Color */
+  --zc-bus: #4786E8;
+  --zc-station: #E8756A;        /* 相原駅行き（サーモンピンク） */
+  --zc-food: #F8933B;
+  --zc-food-dark: #C97220;
+  --zc-edu: #75C2A8;
+  --zc-edu-dark: #4A9B82;
+  --zc-text-main: #1e1e1a;
+  --zc-text-muted: #6b7280;
+  --zc-text-light: #9ca3af;
+  --zc-border: #E8EAED;
+
+  /* Futura だけで組む数字（DS.Typography.futura()）の倍率。
+     futura() は Font.custom なので iOS の「文字サイズ」設定に連動し、
+     日本語を含む cascade() は連動しない。差し替え前の動画を収録した
+     iPhone は標準より一段小さい設定で、数字が 0.85 倍に写っていた。
+     その見え方に揃えている。標準の文字サイズで見せたいときは 1 にする */
+  --zc-fs: 0.85;
+
+  /* linear() 非対応の環境向けの近似 */
+  --zc-ease-tab: cubic-bezier(0.3, 1.3, 0.5, 1);
+  --zc-ease-tint: cubic-bezier(0.3, 1.1, 0.5, 1);
+  --zc-ease-illu: cubic-bezier(0.3, 1.05, 0.5, 1);
+  --zc-ease-num: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* UIScrollView のページ送り / 指で弾いたあとの減速 */
+  --zc-ease-page: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --zc-ease-flick: cubic-bezier(0.12, 0.72, 0.22, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* spring(response: 0.35, dampingFraction: 0.7)  … タブの切り替え */
+    --zc-ease-tab: linear(0, 0.0236, 0.0844, 0.1696, 0.2685, 0.3731, 0.477, 0.5758, 0.6665, 0.7472, 0.817, 0.8759, 0.9242, 0.9626, 0.9921, 1.0139, 1.0291, 1.0388, 1.0441, 1.0459, 1.0452, 1.0427, 1.039, 1.0345, 1.0297, 1.0249, 1.0203, 1.0161, 1.0123, 1.009, 1.0062, 1.0039, 1.002, 1.0006, 0.9995, 0.9988, 0.9983, 0.998, 0.9979, 0.9979, 1);
+    /* spring(response: 0.45, dampingFraction: 0.8)  … 行き先の色 */
+    --zc-ease-tint: linear(0, 0.0181, 0.0649, 0.131, 0.2088, 0.2924, 0.3773, 0.4603, 0.539, 0.6119, 0.6782, 0.7373, 0.7891, 0.834, 0.8723, 0.9044, 0.931, 0.9526, 0.97, 0.9836, 0.994, 1.0018, 1.0073, 1.0111, 1.0135, 1.0148, 1.0152, 1.0149, 1.0143, 1.0133, 1.0121, 1.0108, 1.0096, 1.0083, 1.0071, 1.006, 1.005, 1.0041, 1.0033, 1.0026, 1);
+    /* spring(response: 0.52, dampingFraction: 0.86) … バスの挿絵の出入り */
+    --zc-ease-illu: linear(0, 0.0179, 0.0638, 0.1279, 0.2029, 0.283, 0.364, 0.4429, 0.5176, 0.5869, 0.65, 0.7065, 0.7565, 0.8001, 0.8378, 0.87, 0.8972, 0.92, 0.9388, 0.9542, 0.9667, 0.9766, 0.9845, 0.9906, 0.9952, 0.9987, 1.0011, 1.0029, 1.004, 1.0046, 1.005, 1.005, 1.0049, 1.0046, 1.0043, 1.0039, 1.0035, 1.0031, 1.0027, 1.0023, 1);
+    /* spring(duration: 0.2) … 数字の繰り上がり（contentTransition(.numericText())） */
+    --zc-ease-num: linear(0, 0.0195, 0.0681, 0.134, 0.2086, 0.2864, 0.3633, 0.4369, 0.5057, 0.5687, 0.6256, 0.6766, 0.7218, 0.7615, 0.7961, 0.8263, 0.8524, 0.8748, 0.8941, 0.9105, 0.9246, 0.9365, 0.9467, 0.9552, 0.9625, 0.9686, 0.9737, 0.9781, 0.9817, 0.9847, 0.9873, 0.9894, 0.9912, 0.9927, 0.9939, 0.995, 0.9958, 0.9965, 0.9971, 0.9976, 1);
+  }
+}
+
+/* SVG の symbol 置き場 */
+.zc-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* -----------------------------------------------------------
+   枠（.card-media の動画と同じ箱）
+   ----------------------------------------------------------- */
+.app-card {
+  position: relative;
+  aspect-ratio: var(--zc-ar);
+  /* .card-media の角丸と影は中のカードが持つ。
+     style.css に旧モック用の .app-card（白地・overflow:hidden）が残っていて、
+     そのままだと角丸の外に白い四角がはみ出し、影も四角く切れる。ここで打ち消す */
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  overflow: visible;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app-card--bus  { --zc-ar: 720 / 622; }
+.app-card--food { --zc-ar: 720 / 626; }
+.app-card--edu  { --zc-ar: 720 / 1076; }
+
+/* -----------------------------------------------------------
+   カード本体（HomeCardContainer）
+   ----------------------------------------------------------- */
+.zc {
+  --pt: calc(100cqw / 370);
+  --zc-r: calc(20 * var(--pt));          /* DS.Radius.lg */
+  position: absolute;
+  inset: 0;
+  border-radius: var(--zc-r);
+  background: #fff;
+  /* PV の .glow と同じ、アクセント色のにじむ影。
+     --zc-accent は色として登録してあるので、行き先が変わると影の色も移る */
+  box-shadow:
+    0 calc(5 * var(--pt)) calc(34 * var(--pt)) color-mix(in srgb, var(--zc-accent) 24%, transparent),
+    0 calc(3 * var(--pt)) calc(10 * var(--pt)) #0000000d;
+  color: var(--zc-text-main);
+  /* cascade(): 英数字は Futura、日本語は Noto Sans JP */
+  font-family: var(--font-mix);
+  font-size: calc(15 * var(--pt));
+  line-height: 1.34;
+  text-align: left;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.zc--bus  { --zc-accent: var(--zc-bus); }
+.zc--food { --zc-accent: var(--zc-food); }
+.zc--edu  { --zc-accent: var(--zc-edu); }
+
+/* 中身は角丸で切る。overflow だけだと Safari で
+   transform 中の子要素がはみ出すので clip-path も併用する */
+.zc__body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: inherit;
+  overflow: hidden;
+  clip-path: inset(0 round var(--zc-r));
+}
+
+/* 枠線：線の色が角から角へ抜けていくグラデーション
+   （stroke(LinearGradient(.65 → 0 → .60))） */
+.zc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  padding: calc(1.5 * var(--pt));
+  background: linear-gradient(to bottom left,
+      color-mix(in srgb, var(--zc-accent) 65%, transparent) 0%,
+      transparent 50%,
+      color-mix(in srgb, var(--zc-accent) 60%, transparent) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 時間割だけは左上 → 右下 */
+.zc--edu::after {
+  background: linear-gradient(to bottom right,
+      color-mix(in srgb, var(--zc-accent) 65%, transparent) 0%,
+      transparent 50%,
+      color-mix(in srgb, var(--zc-accent) 60%, transparent) 100%);
+}
+
+/* ヘッダー（アイコン + 見出し） */
+.zc__head {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--pt));
+  height: calc(33 * var(--pt));
+  padding: calc(14 * var(--pt)) calc(14 * var(--pt)) calc(4 * var(--pt));
+  box-sizing: border-box;
+  color: var(--zc-text-light);
+}
+
+.zc__head-icon {
+  font-size: calc(13.5 * var(--pt));
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+}
+
+.zc__head-title {
+  font-size: calc(11 * var(--pt));
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 下のボタン（fixedHeightButton） */
+.zc__btn {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(50.5 * var(--pt));
+  margin: calc(8 * var(--pt)) calc(14 * var(--pt)) calc(10 * var(--pt));
+  border-radius: var(--zc-r);
+  background: color-mix(in srgb, var(--zc-accent) 6%, transparent);
+  color: var(--zc-accent);
+  font-size: calc(15 * var(--pt));
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* -----------------------------------------------------------
+   スライドタブ（バス / 時間割で共通）
+   ----------------------------------------------------------- */
+.zc-tabs {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+}
+
+/* 下地の灰色の線 */
+.zc-tabs::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(2 * var(--pt));
+  background: var(--zc-border);
+}
+
+/* 選んでいるタブの上の線（matchedGeometryEffect で滑る） */
+.zc-tabs__ind,
+.zc-tabs__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  transition: transform 520ms var(--zc-ease-tab), background-color 520ms var(--zc-ease-tab);
+  pointer-events: none;
+}
+
+.zc-tabs__ind {
+  z-index: 1;
+  height: calc(2 * var(--pt));
+  background: var(--zc-accent);
+}
+
+/* 選んでいるタブの、上から下へ消えていく色 */
+.zc-tabs__glow {
+  height: 100%;
+  background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--zc-accent) 10%, transparent) 0%,
+      color-mix(in srgb, var(--zc-accent) 3%, transparent) 50%,
+      transparent 100%);
+}
+
+.zc-tabs__label {
+  position: relative;
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  color: var(--zc-text-muted);
+  white-space: nowrap;
+  transition: color 520ms var(--zc-ease-tab);
+}
+
+/* ページ送り（TabView の .page） */
+.zc-pages {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.zc-pages__track {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  transition: transform 380ms var(--zc-ease-page);
+}
+
+.zc-page {
+  position: relative;
+  flex: 0 0 50%;
+  height: 100%;
+  min-width: 0;
+}
+
+/* 行き先ごとの色（CountdownRow / TimeChipsRow の color） */
+.zc-page[data-page='uni'] { --c: var(--zc-bus); }
+.zc-page[data-page='sta'] { --c: var(--zc-station); }
+
+/* ===========================================================
+   スクールバス（BusSection）
+   =========================================================== */
+.zc--bus {
+  transition: --zc-accent 600ms var(--zc-ease-tint);
+}
+
+.zc--bus[data-dir='sta'] {
+  --zc-accent: var(--zc-station);
+}
+
+.zc--bus .zc-tabs {
+  margin-top: calc(8 * var(--pt));
+}
+
+.zc--bus .zc-tabs__label {
+  padding: calc(16 * var(--pt)) 0 calc(14 * var(--pt));
+  font-size: calc(15 * var(--pt));
+  line-height: calc(20 * var(--pt));
+}
+
+.zc--bus[data-dir='uni'] .zc-tabs__label[data-tab='uni'] { color: var(--zc-bus); }
+.zc--bus[data-dir='sta'] .zc-tabs__label[data-tab='sta'] { color: var(--zc-station); }
+.zc--bus[data-dir='uni'] .zc-tabs__ind { background-color: var(--zc-bus); }
+.zc--bus[data-dir='sta'] .zc-tabs__ind { background-color: var(--zc-station); }
+
+.zc--bus[data-dir='sta'] .zc-tabs__ind,
+.zc--bus[data-dir='sta'] .zc-tabs__glow,
+.zc--edu[data-tab='annual'] .zc-tabs__ind,
+.zc--edu[data-tab='annual'] .zc-tabs__glow {
+  transform: translateX(100%);
+}
+
+.zc--bus[data-dir='sta'] .zc-pages__track,
+.zc--edu[data-tab='annual'] .zc-pages__track {
+  transform: translateX(-50%);
+}
+
+/* 背景のバスの挿絵。行き先の色に染まり、相原駅行きでは左右反転して右へ */
+.zc-bus-illu {
+  position: absolute;
+  z-index: 0;
+  top: calc(92.4 * var(--pt));
+  left: calc(-24 * var(--pt));
+  width: calc(190 * var(--pt));
+  height: calc(155 * var(--pt));
+  color: var(--zc-accent);
+  opacity: 0;
+  transition: transform 680ms var(--zc-ease-illu), opacity 680ms var(--zc-ease-illu);
+}
+
+.zc-bus-illu--sta {
+  left: calc(204 * var(--pt));
+}
+
+.zc-bus-illu.is-in {
+  opacity: 1;
+}
+
+.zc-bus-illu svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.zc-bus-illu--sta svg {
+  transform: scaleX(-1);
+}
+
+/* カウントダウン（CountdownRow） */
+.zc-cd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(16.5 * var(--pt));
+}
+
+.zc-cd__label {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--pt));
+  height: calc(17.5 * var(--pt));
+  font-size: calc(13 * var(--pt));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: calc(1.5 * var(--pt));
+  color: var(--zc-text-muted);
+  transition: color 300ms ease-in-out;
+}
+
+/* まもなく発車のときだけ出る点 */
+.zc-cd__dot {
+  display: none;
+  width: calc(6 * var(--pt));
+  height: calc(6 * var(--pt));
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.zc-cd__time {
+  display: flex;
+  align-items: baseline;
+  gap: calc(4 * var(--pt));
+  margin-top: calc(6.6 * var(--pt));
+  height: calc(62 * var(--pt));
+  line-height: 1;
+  transform-origin: 50% 70%;
+}
+
+.zc-cd__num {
+  display: inline-flex;
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c);
+}
+
+.zc-cd__num--min { font-size: calc(56 * var(--zc-fs) * var(--pt)); }
+.zc-cd__num--sec { font-size: calc(36 * var(--zc-fs) * var(--pt)); }
+
+.zc-cd__unit {
+  font-size: calc(17 * var(--pt));
+  font-weight: 700;
+  color: var(--zc-text-muted);
+}
+
+/* 1 桁ずつの箱。入れ替わる数字を同じマスに重ねる */
+.zc-digit {
+  display: inline-grid;
+  /* 出入りする数字は箱の少し外で切る。overflow: hidden だと
+     ベースラインが箱の下端に移り、「分」「秒」と揃わなくなるので clip-path */
+  clip-path: inset(-0.08em -0.1em);
+}
+
+.zc-digit > span {
+  grid-area: 1 / 1;
+}
+
+/* contentTransition(.numericText())：古い数字は上へ、新しい数字は下から */
+.zc-digit > .is-out {
+  animation: zc-digit-out 270ms var(--zc-ease-num) forwards;
+}
+
+.zc-digit > .is-in {
+  animation: zc-digit-in 270ms var(--zc-ease-num) both;
+}
+
+@keyframes zc-digit-out {
+  to { transform: translateY(-0.45em); opacity: 0; filter: blur(0.04em); }
+}
+
+@keyframes zc-digit-in {
+  from { transform: translateY(0.45em); opacity: 0; filter: blur(0.04em); }
+}
+
+/* まもなく発車（3 分を切ったら）：文字と点が点滅し、数字がゆっくり脈打つ */
+.zc-cd.is-urgent .zc-cd__label {
+  color: var(--c);
+}
+
+.zc-cd.is-urgent .zc-cd__dot {
+  display: block;
+  animation: zc-dot 0.7s ease-in-out infinite alternate;
+}
+
+.zc-cd.is-urgent .zc-cd__time {
+  animation: zc-pulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes zc-dot {
+  to { opacity: 0.25; }
+}
+
+@keyframes zc-pulse {
+  to { transform: scale(1.06); }
+}
+
+/* 発車時刻のチップ（TimeChipsRow / BusChip） */
+.zc-chips {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--pt));
+  margin-top: calc(17.2 * var(--pt));
+  padding: 0 calc(14 * var(--pt));
+  white-space: nowrap;
+}
+
+.zc-chips__hour {
+  margin-right: calc(4 * var(--pt));
+  font-family: var(--font-en);
+  font-size: calc(17 * var(--zc-fs) * var(--pt));
+  font-weight: 700;
+  color: var(--zc-text-main);
+}
+
+.zc-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(32 * var(--pt));
+  padding: 0 calc(10 * var(--pt));
+  border: calc(1 * var(--pt)) solid var(--zc-border);
+  border-radius: calc(8 * var(--pt));
+  background: #fff;
+  font-family: var(--font-en);
+  font-size: calc(17 * var(--zc-fs) * var(--pt));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--zc-text-muted);
+}
+
+.zc-chip.is-past {
+  color: var(--zc-text-light);
+}
+
+.zc-chip.is-next {
+  border: calc(1.5 * var(--pt)) solid var(--c);
+  font-weight: 700;
+  color: var(--c);
+}
+
+/* ===========================================================
+   学食メニュー（CafeteriaSection）
+   =========================================================== */
+.zc-food-illu {
+  position: absolute;
+  z-index: 0;
+  top: calc(38 * var(--pt));
+  left: calc(185 * var(--pt));
+  width: calc(197 * var(--pt));
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* スクロールする一覧（ScrollView の高さ = カード − 見出し − ボタン） */
+.zc-menu {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.zc-menu__list {
+  padding: calc(8 * var(--pt)) 0;
+  transition: transform 1100ms var(--zc-ease-flick);
+  will-change: transform;
+}
+
+.zc-row {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--pt));
+  height: calc(48 * var(--pt));
+  padding: 0 calc(20 * var(--pt)) 0 calc(14 * var(--pt));
+  box-sizing: border-box;
+}
+
+.zc-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: calc(13 * var(--pt));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* 13 文字以上は 1 段小さく（アプリと同じ規則） */
+.zc-row__name.is-long {
+  font-size: calc(12 * var(--pt));
+}
+
+.zc-row__price {
+  font-size: calc(14 * var(--pt));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* 副菜は文字も値段も小さい */
+.zc-row--side .zc-row__name {
+  font-size: calc(12 * var(--pt));
+}
+
+.zc-row--side .zc-row__price {
+  font-size: calc(11 * var(--pt));
+}
+
+/* 区分のバッジ（MenuBadgeView） */
+.zc-badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(32 * var(--pt));
+  height: calc(32 * var(--pt));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--zc-food) 10%, #fff);
+  color: var(--zc-food);
+  font-family: var(--font-en);
+  font-size: calc(12.16 * var(--zc-fs) * var(--pt));   /* size × 0.38 */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.zc-badge .material-symbols-rounded {
+  font-size: calc(15 * var(--pt));
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+}
+
+/* イベントメニュー：塗りつぶしの丸に白い星 */
+.zc-badge--event {
+  background: var(--zc-food);
+  color: #fff;
+}
+
+.zc-badge--event .material-symbols-rounded {
+  font-size: calc(17 * var(--pt));
+}
+
+/* 副菜は 24pt の丸を 32pt の枠の中央に */
+.zc-badge--side {
+  width: calc(24 * var(--pt));
+  height: calc(24 * var(--pt));
+  margin: 0 calc(4 * var(--pt));
+  color: color-mix(in srgb, var(--zc-food) 80%, #fff);
+}
+
+.zc-badge--side svg {
+  width: calc(14 * var(--pt));
+  height: calc(14 * var(--pt));
+}
+
+/* 区切り線：主菜どうしは Divider、主菜と副菜の境は破線 */
+.zc-div {
+  display: block;
+  height: max(0.5px, calc(0.5 * var(--pt)));
+  margin: 0 calc(10 * var(--pt)) 0 calc(14 * var(--pt));
+  background: rgba(60, 60, 67, 0.22);
+}
+
+.zc-div--dash {
+  height: calc(1.5 * var(--pt));
+  margin-block: calc(0.25 * var(--pt));
+  background: repeating-linear-gradient(to right,
+      color-mix(in srgb, var(--zc-food-dark) 35%, transparent) 0 calc(5 * var(--pt)),
+      transparent calc(5 * var(--pt)) calc(9 * var(--pt)));
+}
+
+/* iOS のスクロールインジケーター */
+.zc-scrollbar {
+  position: absolute;
+  z-index: 3;
+  top: calc(3 * var(--pt));
+  right: calc(3 * var(--pt));
+  width: calc(3 * var(--pt));
+  height: var(--zc-sb-len, 30%);
+  border-radius: calc(1.5 * var(--pt));
+  background: rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  transition: transform 1100ms var(--zc-ease-flick), opacity 300ms ease;
+  will-change: transform;
+}
+
+.zc-menu.is-scrolling .zc-scrollbar {
+  opacity: 1;
+  transition: transform 1100ms var(--zc-ease-flick), opacity 150ms ease;
+}
+
+/* ===========================================================
+   予定（ScheduleCard / WeeklyGrid）
+   =========================================================== */
+.zc--edu .zc-tabs {
+  margin: calc(2 * var(--pt)) 0 calc(20 * var(--pt));
+}
+
+.zc--edu .zc-tabs__label {
+  padding: calc(16 * var(--pt)) 0 calc(10 * var(--pt));
+  font-size: calc(14 * var(--pt));
+  line-height: calc(19 * var(--pt));
+}
+
+.zc--edu[data-tab='timetable'] .zc-tabs__label[data-tab='timetable'],
+.zc--edu[data-tab='annual'] .zc-tabs__label[data-tab='annual'] {
+  color: var(--zc-edu);
+}
+
+/* 時間割を包む白い角丸 */
+.zc-tt {
+  margin: calc(2 * var(--pt)) calc(8 * var(--pt)) 0;
+  border-radius: calc(12 * var(--pt));
+  overflow: hidden;
+  background: #fff;
+  /* 1 コマの高さ。アプリはカードの高さから割り出して 55〜90pt に収める。
+     差し替え前の動画と同じく上限の 90pt */
+  --ph: calc(90 * var(--pt));
+  --col-w: calc(38 * var(--pt));         /* 時限の列 */
+  --line-col: color-mix(in srgb, var(--zc-edu) 30%, transparent);
+  --line-col-head: color-mix(in srgb, var(--zc-edu) 40%, transparent);
+  --line-row: color-mix(in srgb, var(--zc-edu) 38%, transparent);
+  --line-double: color-mix(in srgb, var(--zc-edu) 50%, transparent);
+}
+
+/* 曜日の行 */
+.zc-tt__head {
+  display: flex;
+  height: calc(36 * var(--pt));
+  background: color-mix(in srgb, var(--zc-edu) 10%, #fff);
+  box-shadow: inset 0 calc(-1 * var(--pt)) 0 var(--line-double);
+}
+
+.zc-tt__corner {
+  flex: none;
+  width: var(--col-w);
+}
+
+.zc-tt__wd {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(13 * var(--pt));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--zc-edu-dark);
+}
+
+/* 縦線は文字の高さ + 上下 5pt ぶん。丸のある今日の列だけ行の高さいっぱい */
+.zc-tt__wd:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(4.3 * var(--pt));
+  right: 0;
+  bottom: calc(4.3 * var(--pt));
+  width: calc(1 * var(--pt));
+  background: var(--line-col-head);
+}
+
+/* 今日の曜日は丸で囲む */
+.zc-tt__wd.is-today::after {
+  top: 0 !important;
+  bottom: 0 !important;
+}
+
+.zc-tt__wd.is-today span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(26 * var(--pt));
+  height: calc(26 * var(--pt));
+  border-radius: 50%;
+  background: var(--zc-edu);
+  color: #fff;
+}
+
+/* 本体：時限の列 + 曜日の列 5 本（アプリと同じく列ごとに積む） */
+.zc-tt__body {
+  display: flex;
+}
+
+.zc-tt__col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.zc-tt__col--period {
+  flex: none;
+  width: var(--col-w);
+  background: color-mix(in srgb, var(--zc-edu) 4%, #fff);
+}
+
+.zc-tt__col--today {
+  background: color-mix(in srgb, var(--zc-edu) 5%, #fff);
+}
+
+/* 列の右の縦線 */
+.zc-tt__col:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(1 * var(--pt));
+  background: var(--line-col);
+}
+
+.zc-tt__col--period::after {
+  background: var(--line-col-head) !important;
+}
+
+/* 時限ラベル */
+.zc-tt__period {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ph);
+  padding: calc(6 * var(--pt)) 0;
+  box-sizing: border-box;
+  font-family: var(--font-en);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.zc-tt__time {
+  font-size: calc(7 * var(--zc-fs) * var(--pt));
+  color: var(--zc-text-muted);
+}
+
+.zc-tt__num {
+  font-size: calc(20 * var(--zc-fs) * var(--pt));
+  color: var(--zc-edu-dark);
+}
+
+/* コマの区切り：2 限のあと（昼休み）だけ二重線 */
+.zc-tt__sep {
+  flex: none;
+  height: calc(1.5 * var(--pt));
+  background: var(--line-row);
+}
+
+.zc-tt__sep--lunch {
+  height: calc(5 * var(--pt));
+  background:
+    linear-gradient(var(--line-double), var(--line-double)) top / 100% calc(1 * var(--pt)) no-repeat,
+    linear-gradient(var(--line-double), var(--line-double)) bottom / 100% calc(1 * var(--pt)) no-repeat;
+}
+
+/* コマ（ClassCellView）。span は何コマぶん続くか */
+.zc-tt__slot {
+  flex: none;
+  height: var(--ph);
+  padding: calc(4 * var(--pt));
+  box-sizing: border-box;
+}
+
+.zc-tt__slot--span2 {
+  height: calc(var(--ph) * 2 + 1.5 * var(--pt));
+}
+
+/* 授業（FilledCell） */
+.zc-class {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: calc(4 * var(--pt));
+  box-sizing: border-box;
+  border-radius: calc(5 * var(--pt));
+  background: color-mix(in srgb, var(--c) 18%, #fff);
+  text-align: center;
+}
+
+.zc-class__name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: calc(8 * var(--pt));
+  font-weight: 700;
+  line-height: 1.36;
+  color: var(--zc-text-main);
+  /* SwiftUI と同じく、小書きの仮名の前でも折り返す */
+  word-break: break-all;
+  line-break: anywhere;
+}
+
+.zc-class__room {
+  font-size: calc(8 * var(--pt));
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--cd);
+}
+
+.zc-class--orange { --c: #F8933B; --cd: #C97220; }
+.zc-class--pink   { --c: #ec4899; --cd: #be185d; }
+.zc-class--purple { --c: #a855f7; --cd: #7e22ce; }
+
+/* 時間割の下：区切り線と「メモを見る」 */
+.zc-tt__rule {
+  display: block;
+  height: calc(2 * var(--pt));
+  margin: calc(4 * var(--pt)) 0;
+  background: color-mix(in srgb, var(--zc-edu) 30%, transparent);
+}
+
+.zc-memo {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--pt));
+  height: calc(19 * var(--pt));
+  padding: calc(6 * var(--pt)) calc(14 * var(--pt)) calc(10 * var(--pt));
+  color: var(--zc-edu-dark);
+  font-size: calc(13 * var(--pt));
+  /* semibold。Noto Sans JP は 400 / 500 / 700 しか読み込んでいないので 500 */
+  font-weight: 500;
+  line-height: 1;
+}
+
+.zc-memo .material-symbols-rounded {
+  font-size: calc(15 * var(--pt));
+  font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+}
+
+.zc-memo__chev {
+  margin-left: auto;
+  opacity: 0.4;
+}
+
+/* 年間スケジュール：取り込んだ画像をスクロールで見せる */
+.zc-annual {
+  height: 100%;
+  overflow: hidden;
+}
+
+.zc-annual__inner {
+  padding: calc(12 * var(--pt));
+  transition: transform 1400ms cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.zc-annual__inner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+/* -----------------------------------------------------------
+   動きを減らす設定：最初の 1 コマで止めておく
+   ----------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .zc,
+  .zc *,
+  .zc *::before,
+  .zc *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
